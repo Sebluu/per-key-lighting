@@ -101,6 +101,7 @@ class Window(Adw.ApplicationWindow):
         self.palette = {}
         self.live_active = False
         self.live_timer = None
+        self.live_profile_pending = False
         self.live_last = None
         self.connect("close-request", self.close_window)
 
@@ -265,7 +266,7 @@ class Window(Adw.ApplicationWindow):
     def load_selected(self, widget):
         if not self.refreshing and widget.get_active_id() in self.profiles:
             self.set_profile(copy.deepcopy(self.profiles[widget.get_active_id()]))
-            self.queue_live()
+            self.queue_live(profile_change=True)
 
     def set_profile(self, data):
         self.data = data
@@ -419,6 +420,7 @@ class Window(Adw.ApplicationWindow):
     def toggle_live(self, widget):
         if not widget.get_active():
             self.live_active = False
+            self.live_profile_pending = False
             self.stop_live_timer()
             self.paint()
             return
@@ -451,11 +453,13 @@ class Window(Adw.ApplicationWindow):
                   if mode == "Custom" else data.get("mode_color", "#ffffff"))
         return mode, data["brightness"], colors
 
-    def queue_live(self):
+    def queue_live(self, *, profile_change=False):
         if not self.live_active:
             return
+        self.live_profile_pending |= profile_change
         self.stop_live_timer()
-        self.live_timer = GLib.timeout_add(950, self.send_live)
+        delay = 120 if self.live_profile_pending else 950
+        self.live_timer = GLib.timeout_add(delay, self.send_live)
 
     def send_live(self):
         self.live_timer = None
@@ -463,8 +467,11 @@ class Window(Adw.ApplicationWindow):
             return GLib.SOURCE_REMOVE
         try:
             data = self.snapshot()
-            if data.get("mode", "Custom") in self.mode_names and self.frame_signature(data) != self.live_last:
-                self.hardware(data)
+            profile_pending = self.live_profile_pending
+            self.live_profile_pending = False
+            if data.get("mode", "Custom") in self.mode_names:
+                if profile_pending or self.frame_signature(data) != self.live_last:
+                    self.hardware(data)
         except ERRORS as exc:
             self.live.set_active(False)
             self.toast(str(exc))

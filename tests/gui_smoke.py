@@ -50,6 +50,20 @@ def check():
         window.stop_live_timer()
         window.send_live()
         assert writes[0]["keys"]["F"]["color"] == "#ff0000"
+
+        # Switching profiles requests a write even when preview colors match
+        # the previous frame signature, such as switching between two copies.
+        window.live_last = window.frame_signature(window.profiles["builtin:witcher3"])
+        window.profile_list.set_active_id("builtin:witcher3")
+        assert window.live_profile_pending and window.live_timer is not None
+        window.stop_live_timer()
+        window.busy = True
+        window.send_live()
+        assert len(writes) == 1 and window.live_profile_pending
+        window.busy = False
+        window.send_live()
+        assert len(writes) == 2 and writes[-1]["name"] == "The Witcher 3: Wild Hunt"
+        assert not window.live_profile_pending
         print("GTK smoke test passed")
     except Exception as exc:
         failures.append(exc)

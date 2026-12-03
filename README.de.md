@@ -2,6 +2,12 @@
 
 Native GTK 4/libadwaita-App für die Beleuchtung der **CHERRY MX 10.0N RGB** unter GNOME. Die Ansicht zeigt die 105 Tasten eines deutschen ISO-Layouts mit Farbgruppen, Tastenauswahl und editierbaren Aktionen. Sie folgt dem hellen oder dunklen Systemdesign. Jede Taste hat einen Tastaturfokus und einen zugänglichen Namen mit Aktion und Gruppe.
 
+## Screenshots
+
+![Witcher-3-Profil in Cherry Glass](docs/screenshots/witcher-profile.webp)
+
+![Crimson-Desert-Tasteneditor mit ausgewählter Grappling-Gruppe](docs/screenshots/crimson-key-editor.webp)
+
 ## Start auf Ubuntu
 
 Die App verwendet Python und die GTK-Bibliotheken aus Ubuntu 24.04 oder neuer. Falls die Bibliotheken fehlen, einmalig installieren.
@@ -82,4 +88,4 @@ Der zweite Test braucht eine grafische Sitzung und öffnet kurz das Fenster. Die
 
 ## Symbole und Live-Übertragung
 
-In der Tastenansicht zeigen Farbfelder und Symbole die Auswahl direkt an. Über **Symbol ändern** lässt sich im Profil ein kurzes Unicode-Symbol für die ausgewählte Gruppe speichern. Effektmanifeste unterstützen optional `icons` für Gruppensymbole. **Live** überträgt nach Bestätigung Farbänderungen mit einer kurzen Verzögerung. Die Funktion ist beim nächsten App-Start wieder aus. Bei einem Verbindungsfehler schaltet sie sich ab.
+In der Tastenansicht zeigen Farbfelder und Symbole die Auswahl direkt an. Über **Symbol ändern** lässt sich im Profil ein kurzes Unicode-Symbol für die ausgewählte Gruppe speichern. Effektmanifeste unterstützen optional `icons` für Gruppensymbole. **Live** überträgt nach Bestätigung auch Profilwechsel. Beim Bearbeiten einer Farbe wartet die App kurz, bevor sie die Änderung sendet. Die Funktion ist beim nächsten App-Start wieder aus. Bei einem Verbindungsfehler schaltet sie sich ab.

@@ -2,6 +2,12 @@
 
 Cherry Glass is an independent GTK 4 and libadwaita utility for the **CHERRY MX 10.0N RGB** on Linux. It uses OpenRGB to control a 105-key German ISO keyboard. The app includes editable profiles for The Witcher 3 and Crimson Desert, per-key colors and brightness, hardware effects, and JSON import/export. English and German are selected from the desktop locale. [Deutsche Anleitung](README.de.md)
 
+## Screenshots
+
+![Witcher 3 profile in Cherry Glass](docs/screenshots/witcher-profile.webp)
+
+![Crimson Desert key editor with the Grappling group selected](docs/screenshots/crimson-key-editor.webp)
+
 ## Run on Ubuntu
 
 Ubuntu 24.04 or newer is recommended. Install GTK and libadwaita's Python bindings if needed.
@@ -33,7 +39,7 @@ The editor opens in preview mode. Click **Detect keyboard** to connect. OpenRGB 
 
 - Choose a profile and select a key. The key editor shows saturated color swatches, action groups with icons, an editable action description, and a per-key brightness slider. Brightness scales the red, green, and blue channels together.
 - Choose **Change icon** beside the group to set a short symbol for that group. Save the profile to keep the symbol.
-- **Apply to keyboard** asks before sending the preview. Use **Live** to explicitly enable automatic updates for the current session. Live sends changes after a short pause and stops after a connection error. It always starts off when you reopen the app.
+- **Apply to keyboard** asks before sending the preview. Use **Live** to explicitly enable automatic updates for the current session. Live applies the selected profile when you switch profiles and sends edits after a short pause. It stops after a connection error. It always starts off when you reopen the app.
 - A CHERRY firmware mode may automatically save each update to onboard memory. Export or back up any lighting you want to keep before applying a change. The app stores an OpenRGB cache snapshot for diagnosis. This snapshot does not recover the complete onboard state.
 - The built-in profiles are editable lighting guides. The game still controls its own bindings. See the sources and notes in each profile for preset, version, and contextual differences.
 
