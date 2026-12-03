@@ -86,7 +86,7 @@ def show_swatch(widget, value, fallback):
 
 class Window(Adw.ApplicationWindow):
     def __init__(self, app):
-        super().__init__(application=app, title="Cherry Glass",
+        super().__init__(application=app, title="Per-Key Lighting",
                          default_width=1080, default_height=850)
         self.device = None
         self.busy = False
@@ -605,7 +605,7 @@ class Window(Adw.ApplicationWindow):
                 for symbol in ("$", "`"):
                     target = target.replace(symbol, "\\\\" + symbol)
                 target = target.replace("%", "%%")
-                write(AUTOSTART, "[Desktop Entry]\nType=Application\nName=Cherry Glass\n"
+                write(AUTOSTART, "[Desktop Entry]\nType=Application\nName=Per-Key Lighting\n"
                                  f'Exec=/usr/bin/python3 "{target}"\nTerminal=false\n')
             else:
                 AUTOSTART.unlink(missing_ok=True)
@@ -690,5 +690,5 @@ class App(Adw.Application):
 
 if __name__ == "__main__":
     if os.geteuid() == 0:
-        sys.exit(tr("Cherry Glass bitte ohne sudo starten."))
+        sys.exit(tr("Per-Key Lighting bitte ohne sudo starten."))
     sys.exit(App(application_id=APP_ID, flags=Gio.ApplicationFlags.DEFAULT_FLAGS).run(sys.argv))

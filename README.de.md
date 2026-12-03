@@ -1,10 +1,14 @@
-# Cherry Glass
+# Per-Key Lighting
 
-Native GTK 4/libadwaita-App für die Beleuchtung der **CHERRY MX 10.0N RGB** unter GNOME. Die Ansicht zeigt die 105 Tasten eines deutschen ISO-Layouts mit Farbgruppen, Tastenauswahl und editierbaren Aktionen. Sie folgt dem hellen oder dunklen Systemdesign. Jede Taste hat einen Tastaturfokus und einen zugänglichen Namen mit Aktion und Gruppe.
+**RGB-Tastaturbeleuchtung über OpenRGB steuern**
+
+Farben und Helligkeit pro Taste einstellen, Profile am Bildschirm ansehen und die Beleuchtung live wechseln. Unterstützt wird die **CHERRY MX 10.0N RGB** mit deutschem ISO-Layout. Editierbare Lichtprofile für The Witcher 3 und Crimson Desert sind enthalten. [English documentation](README.md)
+
+Per-Key Lighting ist eine eigenständige Linux-App mit GTK 4 und libadwaita. Sie verbindet sich über das lokale SDK mit OpenRGB. OpenRGB stellt den Treiber bereit und kommuniziert mit der Tastatur.
 
 ## Screenshots
 
-![Witcher-3-Profil in Cherry Glass](docs/screenshots/witcher-profile.webp)
+![Witcher-3-Profil in Per-Key Lighting](docs/screenshots/witcher-profile.webp)
 
 ![Crimson-Desert-Tasteneditor mit ausgewählter Grappling-Gruppe](docs/screenshots/crimson-key-editor.webp)
 
@@ -28,7 +32,7 @@ Die Vorschau funktioniert sofort. Für die Tastaturverbindung das bereits einger
 flatpak run --branch=stable org.openrgb.OpenRGB --gui --server --server-host 127.0.0.1 --server-port 6742
 ```
 
-In Cherry Glass **Tastatur erkennen** wählen. Falls OpenRGB das Modell noch nicht anzeigt, zuerst die Erkennung dort prüfen. Die bestehende udev-Konfiguration kann weiterverwendet werden. Beide Apps aus dem normalen Benutzerkonto starten.
+In Per-Key Lighting **Tastatur erkennen** wählen. Falls OpenRGB das Modell noch nicht anzeigt, zuerst die Erkennung dort prüfen. Die bestehende udev-Konfiguration kann weiterverwendet werden. Beide Apps aus dem normalen Benutzerkonto starten.
 
 ## Bedienung
 
@@ -68,9 +72,9 @@ Profile nutzen `schema: "cherry-glass.profile"`, `version: 1` und `layout: "iso-
 
 ## Gerätespeicher und Wiederherstellung
 
-OpenRGB kennzeichnet den CHERRY-Modus **Custom** und diverse Effekte als automatisch speichernd. Schon das Übertragen kann also vorhandene Beleuchtung im Gerätespeicher ersetzen. Wenn die aktuelle Beleuchtung wichtig ist, vorher ein verfügbares OpenRGB-Profil sichern und kontrollieren, ob es die gewünschten Farben enthält. Cherry Glass legt vor jedem Schreibversuch den zuletzt vom OpenRGB-Server gemeldeten Zustand als `last-openrgb-snapshot.json` ab. Das ist ein Diagnoseabbild des SDK-Zustands. Für eine Sicherung des vollständigen Gerätespeichers reicht es nicht aus. Ein bereits überschriebenes Witcher-Profil lässt sich nur wiederherstellen, wenn eine separate Kopie existiert oder es noch an anderer Stelle gespeichert ist.
+OpenRGB kennzeichnet den CHERRY-Modus **Custom** und diverse Effekte als automatisch speichernd. Schon das Übertragen kann also vorhandene Beleuchtung im Gerätespeicher ersetzen. Wenn die aktuelle Beleuchtung wichtig ist, vorher ein verfügbares OpenRGB-Profil sichern und kontrollieren, ob es die gewünschten Farben enthält. Per-Key Lighting legt vor jedem Schreibversuch den zuletzt vom OpenRGB-Server gemeldeten Zustand als `last-openrgb-snapshot.json` ab. Das ist ein Diagnoseabbild des SDK-Zustands. Für eine Sicherung des vollständigen Gerätespeichers reicht es nicht aus. Ein bereits überschriebenes Witcher-Profil lässt sich nur wiederherstellen, wenn eine separate Kopie existiert oder es noch an anderer Stelle gespeichert ist.
 
-Nur OpenRGB greift direkt auf die Hardware zu. Cherry Glass verwendet den SDK-Server über Loopback und serialisiert seine eigenen Vorgänge. Während der Übertragung bitte keine OpenRGB-Effektschleife, anderen RGB-Client oder erneute Gerätesuche starten. Das SDK kann konkurrierende Einstellungen anderer Clients nicht exklusiv sperren. Die App prüft Modell, Hersteller, Matrix und Modus vor der Übertragung. Die SDK-Rückmeldung bestätigt den Serverzustand. Die tatsächliche Darstellung muss am Gerät kontrolliert werden. EU- und US-Modellkennung werden erkannt. Die Tastenansicht und Koordinaten setzen eine physische ISO-DE-Tastatur voraus.
+Nur OpenRGB greift direkt auf die Hardware zu. Per-Key Lighting verwendet den SDK-Server über Loopback und serialisiert seine eigenen Vorgänge. Während der Übertragung bitte keine OpenRGB-Effektschleife, anderen RGB-Client oder erneute Gerätesuche starten. Das SDK kann konkurrierende Einstellungen anderer Clients nicht exklusiv sperren. Die App prüft Modell, Hersteller, Matrix und Modus vor der Übertragung. Die SDK-Rückmeldung bestätigt den Serverzustand. Die tatsächliche Darstellung muss am Gerät kontrolliert werden. EU- und US-Modellkennung werden erkannt. Die Tastenansicht und Koordinaten setzen eine physische ISO-DE-Tastatur voraus.
 
 ## Prüfung und Quellen
 
@@ -89,3 +93,5 @@ Der zweite Test braucht eine grafische Sitzung und öffnet kurz das Fenster. Die
 ## Symbole und Live-Übertragung
 
 In der Tastenansicht zeigen Farbfelder und Symbole die Auswahl direkt an. Über **Symbol ändern** lässt sich im Profil ein kurzes Unicode-Symbol für die ausgewählte Gruppe speichern. Effektmanifeste unterstützen optional `icons` für Gruppensymbole. **Live** überträgt nach Bestätigung auch Profilwechsel. Beim Bearbeiten einer Farbe wartet die App kurz, bevor sie die Änderung sendet. Die Funktion ist beim nächsten App-Start wieder aus. Bei einem Verbindungsfehler schaltet sie sich ab.
+
+Das Projekt wird unabhängig gepflegt. CHERRY bezeichnet das unterstützte Gerät, OpenRGB die Software für den Gerätezugriff und die Spielenamen die mitgelieferten Lichtprofile. Eine Verbindung zu den Herstellern oder Rechteinhabern besteht nicht.

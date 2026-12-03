@@ -153,7 +153,7 @@ class Client:
         version, = struct.unpack("<I", self.request(40, payload=struct.pack("<I", VERSION)))
         if version < VERSION:
             raise ValueError(tr("OpenRGB SDK 3 oder neuer wird benötigt."))
-        self.send(50, payload=b"Cherry Glass\0")
+        self.send(50, payload=b"Per-Key Lighting\0")
         count, = struct.unpack("<I", self.request(0))
         if count > 128:
             raise ValueError(tr("OpenRGB meldet zu viele Geräte."))
@@ -169,13 +169,13 @@ class Client:
 
 def run(action=None, expected=None):
     if os.geteuid() == 0:
-        raise PermissionError(tr("Cherry Glass benötigt ein normales Benutzerkonto."))
+        raise PermissionError(tr("Per-Key Lighting benötigt ein normales Benutzerkonto."))
     DATA.mkdir(parents=True, exist_ok=True)
     with (DATA / "hardware.lock").open("a") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as exc:
-            raise ValueError(tr("Ein anderer Cherry-Glass-Vorgang läuft bereits.")) from exc
+            raise ValueError(tr("Eine andere Beleuchtungsübertragung läuft bereits.")) from exc
         with socket.create_connection(("127.0.0.1", 6742), timeout=2) as connection:
             client = Client(connection)
             device = client.device()

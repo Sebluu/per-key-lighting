@@ -1,10 +1,14 @@
-# Cherry Glass
+# Per-Key Lighting
 
-Cherry Glass is an independent GTK 4 and libadwaita utility for the **CHERRY MX 10.0N RGB** on Linux. It uses OpenRGB to control a 105-key German ISO keyboard. The app includes editable profiles for The Witcher 3 and Crimson Desert, per-key colors and brightness, hardware effects, and JSON import/export. English and German are selected from the desktop locale. [Deutsche Anleitung](README.de.md)
+**RGB keyboard control over OpenRGB**
+
+Set per-key RGB colors and brightness, preview a profile, and switch lighting live from a Linux desktop app. The supported model is the **CHERRY MX 10.0N RGB** with a German ISO layout. Editable lighting profiles for The Witcher 3 and Crimson Desert are included. [Deutsche Anleitung](README.de.md)
+
+Per-Key Lighting is a standalone GTK 4 and libadwaita client. It connects to a running OpenRGB instance through the local SDK. OpenRGB provides the device driver and communicates with the keyboard. English and German follow the desktop locale.
 
 ## Screenshots
 
-![Witcher 3 profile in Cherry Glass](docs/screenshots/witcher-profile.webp)
+![Witcher 3 profile in Per-Key Lighting](docs/screenshots/witcher-profile.webp)
 
 ![Crimson Desert key editor with the Grappling group selected](docs/screenshots/crimson-key-editor.webp)
 
@@ -78,4 +82,4 @@ The GUI test needs a graphical session. Both tests run without writing to a keyb
 
 ## License and credits
 
-Cherry Glass is distributed under **GPL-2.0-or-later**. See [LICENSE](LICENSE). The client uses the published [OpenRGB SDK protocol](https://github.com/CalcProgrammer1/OpenRGB/blob/master/Documentation/OpenRGBSDK.md). The CHERRY LED positioning was derived from the [OpenRGB CHERRY driver](https://github.com/CalcProgrammer1/OpenRGB/blob/master/Controllers/CherryKeyboardController/RGBController_CherryKeyboard.cpp) by Sebastian Kraus and OpenRGB contributors, with separately observed EU function-row corrections. Game-binding references are listed in the respective profiles. CHERRY, OpenRGB, The Witcher, and Crimson Desert are names of their respective projects or owners. This project is independent.
+Per-Key Lighting is distributed under **GPL-2.0-or-later**. See [LICENSE](LICENSE). The client uses the published [OpenRGB SDK protocol](https://github.com/CalcProgrammer1/OpenRGB/blob/master/Documentation/OpenRGBSDK.md). The CHERRY LED positioning was derived from the [OpenRGB CHERRY driver](https://github.com/CalcProgrammer1/OpenRGB/blob/master/Controllers/CherryKeyboardController/RGBController_CherryKeyboard.cpp) by Sebastian Kraus and OpenRGB contributors, with separately observed EU function-row corrections. Game-binding references are listed in the respective profiles. CHERRY identifies the supported hardware. OpenRGB identifies the separate software it connects to. Game names identify the games covered by the included lighting profiles. The project is independently maintained and is not affiliated with or endorsed by the respective owners.
