@@ -7,6 +7,7 @@ from pathlib import Path
 
 from i18n import tr
 from layout import KEYS
+from motion import PATTERNS
 
 BASE = Path(__file__).resolve().parent
 CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
@@ -81,6 +82,8 @@ def profile(data):
     require(type(level) is int and 0 <= level <= 100, tr("Helligkeit außerhalb von 0–100."))
     mode = data.get("mode", "Custom")
     string(mode, 100)
+    speed = data.get("mode_speed")
+    require(speed is None or (type(speed) is int and 0 <= speed <= 100), tr("Ungültiges Effekttempo."))
     color(data.get("mode_color", "#ffffff"))
     palette = data.get("group_colors", {})
     require(isinstance(palette, dict) and palette.keys() <= GROUPS.keys(), tr("Ungültige Profilpalette."))
@@ -108,9 +111,9 @@ def profile(data):
 
 def effect(data):
     header(data, "cherry-glass.effect")
-    require(set(data) <= {"schema", "version", "name", "groups", "gradient", "icons"},
+    require(set(data) <= {"schema", "version", "name", "groups", "gradient", "icons", "motion"},
             tr("Unbekanntes Feld im Effektmanifest."))
-    require(any(key in data for key in ("groups", "gradient", "icons")), tr("Der Effekt enthält keine Farben."))
+    require(any(key in data for key in ("groups", "gradient", "icons", "motion")), tr("Der Effekt enthält keine Farben."))
     validate_icons(data.get("icons", {}))
     groups = data.get("groups", {})
     require(isinstance(groups, dict) and groups.keys() <= GROUPS.keys(),
@@ -123,7 +126,23 @@ def effect(data):
                 and gradient["axis"] in ("horizontal", "vertical"), tr("Ungültiger Farbverlauf."))
         color(gradient["start"])
         color(gradient["end"])
+    if "motion" in data:
+        validate_motion(data["motion"])
     return data
+
+
+def validate_motion(pattern):
+    require(isinstance(pattern, dict) and pattern.keys() <= {"kind", "colors", "speed", "density"}
+            and pattern.get("kind") in PATTERNS, tr("Ungültiges Bewegungsmuster."))
+    colors = pattern.get("colors")
+    require(isinstance(colors, list) and 2 <= len(colors) <= 8, tr("Ein Muster braucht 2 bis 8 Farben."))
+    for value in colors:
+        color(value)
+    speed = pattern.get("speed", 0.25)
+    density = pattern.get("density", 3)
+    require(type(speed) in (float, int) and 0.05 <= speed <= 0.5
+            and type(density) is int and 1 <= density <= 8, tr("Ungültiges Bewegungsmuster."))
+    return pattern
 
 
 def gradient_color(gradient, key):

@@ -5,6 +5,7 @@ import os
 import struct
 import sys
 import threading
+import time
 from pathlib import Path
 
 import gi
@@ -16,6 +17,7 @@ from gi.repository import Adw, Gio, GLib, Gtk
 from i18n import GERMAN, tr
 import openrgb
 from layout import KEYS
+from motion import effect_modes, grid_points, pattern_frame
 from model import BASE, CONFIG, DATA, GROUPS, GROUP_ICONS, SWATCHES, effect, new_profile, profile, read, render, save, validate_icons, write
 
 APP_ID = "io.github.cherryglass.Utility"
@@ -99,6 +101,9 @@ class Window(Adw.ApplicationWindow):
         self.key_buttons = {}
         self.mode_names = ["Custom"]
         self.palette = {}
+        self.motion_preview_timer = None
+        self.motion_started = 0.0
+        self.pattern_stop = None
         self.live_active = False
         self.live_timer = None
         self.live_profile_pending = False
@@ -159,12 +164,34 @@ class Window(Adw.ApplicationWindow):
         self.mode_color = Choice(tr("Effektfarbe"))
         self.mode_color.connect("changed", self.changed)
         studio.append(line(label(tr("Modus")), self.mode, self.mode_color, label(tr("Helligkeit")), self.level))
+        self.quick_effect = Gtk.ComboBoxText()
+        self.quick_effect.connect("changed", self.choose_quick_effect)
+        self.speed = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 100, 1)
+        self.speed.set_draw_value(True)
+        self.speed.set_hexpand(True)
+        self.speed.update_property([Gtk.AccessibleProperty.LABEL], [tr("Tempo")])
+        self.speed.connect("value-changed", self.speed_changed)
+        self.speed_row = line(label(tr("Tempo")), self.speed)
+        self.quick_row = line(label(tr("Effekt-Schnellauswahl")), self.quick_effect, self.speed_row)
+        studio.append(self.quick_row)
         self.effect_list = Gtk.ComboBoxText()
         self.effect_list.connect("changed", self.select_effect)
         plus = button("+", lambda *_: self.choose("effect"))
         plus.update_property([Gtk.AccessibleProperty.LABEL], [tr("Effektmanifest importieren")])
         plus.set_tooltip_text(tr("Effektmanifest importieren"))
         studio.append(line(label(tr("Farbeffekt")), self.effect_list, plus))
+
+        self.motion_canvas = Gtk.DrawingArea(content_height=105)
+        self.motion_canvas.set_draw_func(self.draw_motion)
+        self.motion_preview_button = button(tr("Vorschau starten"), self.toggle_preview)
+        self.motion_play_button = button(tr("Muster auf Tastatur starten"), self.toggle_pattern)
+        self.motion_status = label("", "dim-label")
+        self.motion_panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=7, visible=False)
+        self.motion_panel.append(line(label(tr("Bewegtes Muster"), "title-3"), self.motion_preview_button,
+                                      self.motion_play_button))
+        self.motion_panel.append(self.motion_canvas)
+        self.motion_panel.append(self.motion_status)
+        studio.append(self.motion_panel)
 
         self.keyboard = Gtk.ScrolledWindow(vscrollbar_policy=Gtk.PolicyType.AUTOMATIC,
                                            propagate_natural_height=True, max_content_height=290)
@@ -335,20 +362,28 @@ class Window(Adw.ApplicationWindow):
         self.effects = {"": {}}
         self.effect_list.remove_all()
         self.effect_list.append("", tr("Profilfarben"))
-        for path in sorted((DATA / "effects").glob("*.json")):
-            try:
-                data = read(path, effect)
-                self.effects[path.stem] = data
-                self.effect_list.append(path.stem, data["name"])
-            except ERRORS as exc:
-                self.toast(f"{path.name}: {exc}")
+        for prefix, directory in (("builtin", BASE / "effects" / "motion"), ("local", DATA / "effects")):
+            for path in sorted(directory.glob("*.json")):
+                try:
+                    data = read(path, effect)
+                    effect_id = f"{prefix}:{path.stem}"
+                    self.effects[effect_id] = data
+                    self.effect_list.append(effect_id, data["name"])
+                except ERRORS as exc:
+                    self.toast(f"{path.name}: {exc}")
         self.effect_list.set_active_id(chosen)
 
     def select_effect(self, widget):
+        self.stop_preview()
+        self.stop_pattern()
         self.palette = self.effects.get(widget.get_active_id(), {})
+        self.motion_panel.set_visible("motion" in self.palette)
+        self.motion_canvas.queue_draw()
         self.paint()
         self.sync_key()
-        self.queue_live()
+        self.update_buttons()
+        if "motion" not in self.palette:
+            self.queue_live()
 
     def load_selected(self, widget):
         if not self.refreshing and widget.get_active_id() in self.profiles:
@@ -356,6 +391,7 @@ class Window(Adw.ApplicationWindow):
             self.queue_live(profile_change=True)
 
     def set_profile(self, data):
+        self.stop_pattern()
         self.data = data
         self.build_keyboard()
         self.refreshing = True
@@ -376,7 +412,41 @@ class Window(Adw.ApplicationWindow):
         for name in modes:
             self.mode.append(name, tr("Einzeltasten") if name == "Custom" else name)
         self.mode.set_active_id(self.data.get("mode", "Custom"))
+        self.quick_effect.remove_all()
+        self.quick_effect.append("", tr("Effekt wählen"))
+        presets = effect_modes(self.mode_names)
+        for mode, title in presets.items():
+            self.quick_effect.append(mode, title)
+        self.quick_row.set_visible(bool(presets))
+        self.update_effect_controls()
         self.refreshing = False
+
+    def choose_quick_effect(self, widget):
+        selected = widget.get_active_id()
+        if selected and not self.refreshing:
+            self.mode.set_active_id(selected)
+
+    def update_effect_controls(self):
+        previous = self.refreshing
+        self.refreshing = True
+        mode_name = self.data.get("mode", "Custom")
+        presets = effect_modes(self.mode_names)
+        self.quick_effect.set_active_id(mode_name if mode_name in presets else "")
+        modes = self.device.profile_modes() if self.device and self.device.matches_profile(self.data) else {}
+        mode = modes[mode_name][1] if mode_name in modes else None
+        self.speed_row.set_visible(bool(mode and mode.speed_range))
+        if mode and mode.speed_range:
+            slow, fast = mode.speed_range
+            speed = self.data.get("mode_speed")
+            if speed is None:
+                speed = round(100 * (mode.fields[8] - slow) / (fast - slow))
+            self.speed.set_value(speed)
+        self.refreshing = previous
+
+    def speed_changed(self, slider):
+        if not self.refreshing:
+            self.data["mode_speed"] = int(slider.get_value())
+            self.queue_live()
 
     def changed(self, *_):
         if self.refreshing:
@@ -387,7 +457,9 @@ class Window(Adw.ApplicationWindow):
         if selected_color in SWATCHES:
             self.data["mode_color"] = selected_color
         self.sync_key()
+        self.update_effect_controls()
         self.paint()
+        self.motion_canvas.queue_draw()
         self.update_buttons()
         self.queue_live()
 
@@ -498,10 +570,95 @@ class Window(Adw.ApplicationWindow):
         self.paint()
 
     def close_window(self, *_):
-        if self.busy or self.confirming:
+        if self.confirming or (self.busy and self.pattern_stop is None):
             return True
+        self.stop_preview()
+        self.stop_pattern()
         self.stop_live_timer()
         return False
+
+    def draw_motion(self, _widget, canvas, width, height):
+        pattern = self.palette.get("motion")
+        if not pattern:
+            return
+        columns, rows = 32, 8
+        elapsed = time.monotonic() - self.motion_started if self.motion_preview_timer is not None else 0
+        colors = pattern_frame(pattern, grid_points(columns * rows, columns), elapsed, self.data["brightness"])
+        tile_width, tile_height = width / columns, height / rows
+        for index, rgb in enumerate(colors):
+            canvas.set_source_rgb(*(channel / 255 for channel in rgb))
+            canvas.rectangle(index % columns * tile_width, index // columns * tile_height,
+                             tile_width + 0.5, tile_height + 0.5)
+            canvas.fill()
+
+    def refresh_motion_preview(self):
+        self.motion_canvas.queue_draw()
+        return GLib.SOURCE_CONTINUE
+
+    def toggle_preview(self, *_):
+        if self.motion_preview_timer is not None:
+            self.stop_preview()
+        elif "motion" in self.palette:
+            self.motion_started = time.monotonic()
+            self.motion_preview_timer = GLib.timeout_add(60, self.refresh_motion_preview)
+            self.motion_preview_button.set_label(tr("Vorschau stoppen"))
+
+    def stop_preview(self):
+        if self.motion_preview_timer is not None:
+            GLib.source_remove(self.motion_preview_timer)
+            self.motion_preview_timer = None
+            self.motion_preview_button.set_label(tr("Vorschau starten"))
+            self.motion_canvas.queue_draw()
+
+    def toggle_pattern(self, *_):
+        if self.pattern_stop is not None:
+            self.stop_pattern()
+            return
+        if not self.device or not self.device.animation_mode() or "motion" not in self.palette:
+            return
+        self.confirming = True
+        self.update_buttons()
+        dialog = Adw.MessageDialog.new(self, tr("Muster auf Tastatur starten"),
+                                      tr("Beim Stoppen bleibt das letzte Bild sichtbar, bis du ein Profil anwendest."))
+        dialog.add_response("cancel", tr("Abbrechen"))
+        dialog.add_response("play", tr("Übertragen"))
+        dialog.set_default_response("cancel")
+        dialog.set_close_response("cancel")
+        dialog.connect("response", self.pattern_response)
+        dialog.present()
+
+    def pattern_response(self, _dialog, response):
+        self.confirming = False
+        if response == "play":
+            self.live.set_active(False)
+            self.pattern_stop = threading.Event()
+            self.busy = True
+            expected = openrgb.identity(self.device)
+            pattern = copy.deepcopy(self.palette["motion"])
+            brightness = self.data["brightness"]
+            stop = self.pattern_stop
+
+            def worker():
+                error = None
+                try:
+                    openrgb.play_motion(expected, pattern, brightness, stop)
+                except ERRORS as exc:
+                    error = str(exc)
+                GLib.idle_add(self.pattern_finished, error)
+
+            threading.Thread(target=worker, daemon=True).start()
+        self.update_buttons()
+
+    def stop_pattern(self):
+        if self.pattern_stop is not None:
+            self.pattern_stop.set()
+
+    def pattern_finished(self, error):
+        self.pattern_stop = None
+        self.busy = False
+        self.update_buttons()
+        self.toast(error or tr("Animation wurde beendet."))
+        return GLib.SOURCE_REMOVE
 
     def stop_live_timer(self):
         if self.live_timer is not None:
@@ -542,7 +699,7 @@ class Window(Adw.ApplicationWindow):
         mode = data.get("mode", "Custom")
         colors = ({key: color for key, color in render(data).items() if color != "#000000"}
                   if mode == "Custom" else data.get("mode_color", "#ffffff"))
-        return mode, data["brightness"], colors
+        return mode, data["brightness"], data.get("mode_speed"), colors
 
     def queue_live(self, *, profile_change=False):
         if not self.live_active:
@@ -575,7 +732,7 @@ class Window(Adw.ApplicationWindow):
         colors = render(self.data, self.palette)
         mode = self.data.get("mode", "Custom")
         preview = (tr("Bildschirmvorschau · Änderungen mit „Auf Tastatur anwenden“ übertragen")
-                   if mode == "Custom" else tr("Bildschirmvorschau · Grundfarbe des Geräteeffekts"))
+                   if mode == "Custom" else tr("Effekt läuft auf der Tastatur nach dem Anwenden."))
         self.preview.set_text(tr("Live · Änderungen werden nach einer kurzen Pause übertragen")
                               if self.live_active else preview)
         strength = self.data["brightness"] / 100
@@ -684,7 +841,7 @@ class Window(Adw.ApplicationWindow):
                 manifest = read(Path(path), effect)
                 uid = GLib.uuid_string_random()
                 save(DATA / "effects" / f"{uid}.json", manifest)
-                self.fill_effects(uid)
+                self.fill_effects(f"local:{uid}")
                 self.toast(tr("Farbeffekt hinzugefügt"))
         except ERRORS as exc:
             self.toast(str(exc))
@@ -709,7 +866,17 @@ class Window(Adw.ApplicationWindow):
     def update_buttons(self):
         self.detect.set_sensitive(not self.busy and not self.confirming)
         compatible = self.device is not None and self.device.matches_profile(self.data)
-        self.live.set_sensitive(not self.confirming and (self.live_active or compatible))
+        self.live.set_sensitive(not self.confirming and self.pattern_stop is None
+                                and (self.live_active or compatible))
+        can_animate = compatible and bool(self.device.animation_mode())
+        self.motion_play_button.set_sensitive(not self.confirming and (
+            self.pattern_stop is not None or (not self.busy and can_animate)))
+        self.motion_play_button.set_label(tr("Muster stoppen") if self.pattern_stop is not None
+                                          else tr("Muster auf Tastatur starten"))
+        message = (tr("Animation läuft auf der Tastatur.") if self.pattern_stop is not None
+                   else tr("Hardware-Vorschau verfügbar im Direct-Modus ohne automatische Speicherung.")
+                   if can_animate else tr("Deine Tastatur unterstützt keine sichere Übertragung eigener Animationen."))
+        self.motion_status.set_text(message)
         self.apply_button.set_sensitive(not self.busy and not self.confirming and compatible
                                         and self.data.get("mode", "Custom") in self.mode_names)
 

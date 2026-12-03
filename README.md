@@ -17,7 +17,7 @@ Per-Key Lighting is a standalone GTK 4 and libadwaita client. It connects to a r
 Ubuntu 24.04 or newer is recommended. Install GTK and libadwaita's Python bindings if needed.
 
 ```bash
-sudo apt install python3 python3-gi gir1.2-gtk-4.0 gir1.2-adw-1
+sudo apt install python3 python3-gi python3-gi-cairo gir1.2-gtk-4.0 gir1.2-adw-1
 ```
 
 Install OpenRGB using its own distribution instructions. Use the existing OpenRGB instance or start a single local SDK server. In OpenRGB, use the **SDK Server** tab and bind it to **127.0.0.1**, port **6742**. For the Flatpak, you can start a single instance with this command after closing any existing instance.
@@ -63,6 +63,16 @@ Use the **+** button beside **Color effect** to import [the example effect](effe
   "gradient": {"axis": "horizontal", "start": "#12233c", "end": "#3f2453"}
 }
 ```
+
+## Animated effects
+
+After detecting a keyboard, **Quick effects** maps common choices such as Rainbow, Wave, Breathing, Vortex, and Radial to modes advertised by that model. When the driver exposes a speed range, **Speed** adjusts it. Select **Apply to keyboard** or use Live to send the selection once. The keyboard then runs the animation.
+
+**Color effect** includes three moving patterns: Prism Rings, Neon Mirror, and Kaleidoscope. Select **Play preview** to watch the movement in the app. Use **Play pattern on keyboard** to stream a pattern on models that offer an OpenRGB **Direct** per-LED mode without automatic saving. Playback sends at most eight frames per second, stops on device or mode changes, and leaves the last frame visible until you apply a profile. Pattern placement follows the reported LED matrix when it fully identifies the LEDs. Otherwise it follows the LED grid order.
+
+The CHERRY MX 10.0N's per-key mode automatically saves. On that model, use Quick effects for keyboard animation and the moving-pattern preview for custom designs.
+
+To make a moving pattern, copy [Prism Rings](effects/motion/prism-rings.json), edit its `motion`, and import it with **+**. Use `kind` = `mirror`, `rings`, or `kaleidoscope`, 2–8 hex colors, `density` from 1 to 8, and `speed` from 0.05 to 0.5 cycles per second. The JSON describes the pattern without executing code.
 
 ## Compatibility and security
 

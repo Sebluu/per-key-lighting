@@ -1,0 +1,11 @@
+{
+  "schema": "cherry-glass.effect",
+  "version": 1,
+  "name": "Kaleidoscope",
+  "motion": {
+    "kind": "kaleidoscope",
+    "colors": ["#ff0060", "#ad00ff", "#0021ff", "#00ffd4", "#eaff00", "#ff4900"],
+    "speed": 0.27,
+    "density": 2
+  }
+}

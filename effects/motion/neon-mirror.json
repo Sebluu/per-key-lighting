@@ -1,0 +1,11 @@
+{
+  "schema": "cherry-glass.effect",
+  "version": 1,
+  "name": "Neon Mirror",
+  "motion": {
+    "kind": "mirror",
+    "colors": ["#150025", "#8c00ff", "#ff009e", "#ffa000", "#00ffbc"],
+    "speed": 0.18,
+    "density": 3
+  }
+}

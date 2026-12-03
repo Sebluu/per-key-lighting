@@ -42,7 +42,7 @@ def check():
         window.icon_response(None, "save", "grapple", Gtk.Entry(text="★"))
         assert window.snapshot()["group_icons"]["grapple"] == "★"
         window.live_active = True
-        window.device = SimpleNamespace(matches_profile=lambda data: True)
+        window.device = SimpleNamespace(matches_profile=lambda data: True, profile_modes=lambda: {}, animation_mode=lambda: None)
         window.live_last = window.frame_signature(window.snapshot())
         writes = []
         window.hardware = writes.append
@@ -76,6 +76,13 @@ def check():
         assert window.snapshot()["keys"]["led-24"]["color"] == "#ff0000"
         window.profile_list.set_active_id("builtin:witcher3")
         assert not window.apply_button.get_sensitive()
+        window.effect_list.set_active_id("builtin:prism-rings")
+        assert window.motion_panel.get_visible()
+        assert not window.motion_play_button.get_sensitive()
+        window.toggle_preview()
+        assert window.motion_preview_timer is not None
+        window.effect_list.set_active_id("")
+        assert window.motion_preview_timer is None
         print("GTK smoke test passed")
     except Exception as exc:
         failures.append(exc)

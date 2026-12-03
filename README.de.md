@@ -17,7 +17,7 @@ Per-Key Lighting ist eine eigenständige Linux-App mit GTK 4 und libadwaita. Sie
 Die App verwendet Python und die GTK-Bibliotheken aus Ubuntu 24.04 oder neuer. Falls die Bibliotheken fehlen, einmalig installieren.
 
 ```bash
-sudo apt install python3 python3-gi gir1.2-gtk-4.0 gir1.2-adw-1
+sudo apt install python3 python3-gi python3-gi-cairo gir1.2-gtk-4.0 gir1.2-adw-1
 ```
 
 Das Projekt entpacken und im Projektordner starten.
@@ -76,6 +76,14 @@ OpenRGB kennzeichnet den CHERRY-Modus **Custom** und diverse Effekte als automat
 
 Nur OpenRGB greift direkt auf die Hardware zu. Per-Key Lighting verwendet den SDK-Server über Loopback und serialisiert seine eigenen Vorgänge. Während der Übertragung bitte keine OpenRGB-Effektschleife, anderen RGB-Client oder erneute Gerätesuche starten. Das SDK kann konkurrierende Einstellungen anderer Clients nicht exklusiv sperren. Die App prüft Modell, Hersteller, Matrix und Modus vor der Übertragung. Die SDK-Rückmeldung bestätigt den Serverzustand. Die tatsächliche Darstellung muss am Gerät kontrolliert werden. EU- und US-Modellkennung werden erkannt. Die Tastenansicht und Koordinaten setzen eine physische ISO-DE-Tastatur voraus.
 
+
+## Animierte Effekte
+
+Nach der Erkennung bietet die **Effekt-Schnellauswahl** je nach Modell Regenbogen, Welle, Atmen, Wirbel oder Radial. Das **Tempo** lässt sich ändern, wenn der Gerätemodus es erlaubt. Über **Auf Tastatur anwenden** oder **Live** überträgst du die Einstellung. Danach läuft der Effekt in der Tastatur.
+
+Unter **Farbeffekt** findest du die bewegten Muster Prism Rings, Neon Mirror und Kaleidoscope. **Vorschau starten** spielt sie im Fenster ab. Auf Tastaturen mit einem OpenRGB-**Direct**-Modus ohne automatische Speicherung kannst du das Muster auch auf der Tastatur starten. Es werden höchstens acht Bilder pro Sekunde gesendet. Beim Stoppen bleibt das letzte Bild sichtbar, bis du ein Profil anwendest. Bei der CHERRY MX 10.0N sind eigene Animationen auf die Vorschau beschränkt. Auf der Tastatur laufen ihre eingebauten Effekte.
+
+Für eigene Muster kopiere [Prism Rings](effects/motion/prism-rings.json) und importiere deine bearbeitete JSON-Datei mit **+**. In `motion` stehen Form (`mirror`, `rings`, `kaleidoscope`), 2–8 Hex-Farben, Dichte (1–8) und Geschwindigkeit (0,05–0,5 Zyklen pro Sekunde).
 
 ## Weitere OpenRGB-Tastaturen
 

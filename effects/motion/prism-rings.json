@@ -1,0 +1,11 @@
+{
+  "schema": "cherry-glass.effect",
+  "version": 1,
+  "name": "Prism Rings",
+  "motion": {
+    "kind": "rings",
+    "colors": ["#ff0080", "#ff7000", "#ffee00", "#00ffff", "#5500ff"],
+    "speed": 0.23,
+    "density": 3
+  }
+}

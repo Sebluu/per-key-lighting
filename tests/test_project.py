@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 import copy
+from contextlib import nullcontext
 import struct
 import sys
 import tempfile
@@ -10,6 +11,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import openrgb
+from motion import effect_modes, pattern_frame
 from layout import KEYS, led_mapping
 from model import BASE, effect, profile, read, render, save
 
@@ -221,6 +223,60 @@ class ProjectTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             openrgb.apply(client, device, data)
         self.assertEqual(len(connection.writes), before)
+
+    def test_effect_aliases_and_reversed_driver_speed(self):
+        presets = effect_modes(["Custom", "Spectrum", "Breathing", "Rainbow Wave"])
+        self.assertEqual(list(presets), ["Spectrum", "Rainbow Wave", "Breathing"])
+        driver = openrgb.Mode("Wave", string("Wave"), (0, 1, 4, 0, 0, 4, 0, 1, 2, 4, 0, 2), ())
+        self.assertEqual([driver.speed_value(level) for level in (0, 50, 100)], [4, 2, 0])
+        packet = driver.packet(1, 100, "#ffffff", 100)
+        fields = struct.unpack_from("<12I", packet, 8 + len(driver.wire_name))
+        self.assertEqual(fields[8], 0)
+
+    def test_motion_is_symmetric_animated_and_validated(self):
+        points = [(.15, .3), (.85, .3), (.15, .7), (.85, .7)]
+        for path in (BASE / "effects" / "motion").glob("*.json"):
+            manifest = read(path, effect)
+            pattern = manifest["motion"]
+            first = pattern_frame(pattern, points, 0, 100)
+            self.assertEqual(len(set(first)), 1)
+            self.assertNotEqual(first, pattern_frame(pattern, points, 1, 100))
+            self.assertEqual(pattern_frame(pattern, points, 0, 0), [(0, 0, 0)] * 4)
+            pattern["speed"] = 100
+            with self.assertRaises(ValueError):
+                effect(manifest)
+
+    def test_motion_requires_direct_and_rejects_autosave(self):
+        device = openrgb.parse_device(1, controller("Mock keyboard"))
+        self.assertIsNone(device.animation_mode())
+        direct = list(device.modes[0].fields)
+        device.modes[0] = openrgb.Mode("Direct", string("Direct"), tuple(direct), ())
+        self.assertEqual(device.animation_mode()[0], 0)
+        direct[1] |= 1 << 9
+        device.modes[0].fields = tuple(direct)
+        self.assertIsNone(device.animation_mode())
+
+    def test_streaming_changes_frames_and_stops_without_saving(self):
+        class TwoFrames:
+            frames = 0
+
+            def is_set(self):
+                return self.frames == 2
+
+            def wait(self, _delay):
+                self.frames += 1
+
+        connection = FakeConnection("Mock keyboard")
+        connection.modes[0] = mode("Direct", 1)
+        client = openrgb.Client(connection)
+        device = client.device()
+        pattern = read(BASE / "effects" / "motion" / "prism-rings.json", effect)["motion"]
+        with patch.object(openrgb, "session", return_value=nullcontext(client)), \
+                patch.object(openrgb.time, "monotonic", side_effect=[0, 0, 1]):
+            openrgb.play_motion(openrgb.identity(device), pattern, 100, TwoFrames())
+        writes = [(kind, payload) for _, kind, payload in connection.writes if kind >= 1000]
+        self.assertEqual([kind for kind, _ in writes], [1101, 1050, 1050])
+        self.assertNotEqual(writes[1][1], writes[2][1])
 
     def test_rejects_malformed_controller(self):
         with self.assertRaises(ValueError):
