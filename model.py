@@ -68,7 +68,15 @@ def validate_icons(icons):
 
 def profile(data):
     header(data, "cherry-glass.profile")
-    require(data.get("layout") == "iso-de", tr("Das Profil muss ISO-DE verwenden."))
+    layout = data.get("layout")
+    require(layout in ("iso-de", "openrgb-leds"), tr("Unbekanntes Profil-Layout."))
+    allowed_keys = KEYS.keys()
+    if layout == "openrgb-leds":
+        count = data.get("led_count")
+        fingerprint = data.get("device_fingerprint")
+        require(type(count) is int and 0 <= count <= 512 and isinstance(fingerprint, str)
+                and re.fullmatch(r"[a-f0-9]{64}", fingerprint), tr("Ungültige Gerätekennung im Profil."))
+        allowed_keys = {f"led-{i}" for i in range(count)}
     level = data.get("brightness")
     require(type(level) is int and 0 <= level <= 100, tr("Helligkeit außerhalb von 0–100."))
     mode = data.get("mode", "Custom")
@@ -80,7 +88,7 @@ def profile(data):
         color(value)
     validate_icons(data.get("group_icons", {}))
     keys = data.get("keys")
-    require(isinstance(keys, dict) and keys.keys() <= KEYS.keys(), tr("Unbekannte Taste im Profil."))
+    require(isinstance(keys, dict) and keys.keys() <= allowed_keys, tr("Unbekannte Taste im Profil."))
     for item in keys.values():
         require(isinstance(item, dict), tr("Ungültiger Tasteneintrag."))
         group = item.get("group")
@@ -133,7 +141,7 @@ def dim_color(value, lightness):
 def render(data, manifest=None):
     manifest = manifest or {}
     palette = {**data.get("group_colors", {}), **manifest.get("groups", {})}
-    gradient = manifest.get("gradient")
+    gradient = manifest.get("gradient") if data.get("layout") == "iso-de" else None
     result = {}
     for key in KEYS if gradient else data["keys"]:
         entry = data["keys"].get(key, {})

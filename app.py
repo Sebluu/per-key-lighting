@@ -131,7 +131,8 @@ class Window(Adw.ApplicationWindow):
         body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14,
                        margin_top=18, margin_bottom=18, margin_start=20, margin_end=20)
         scroll.set_child(body)
-        body.append(label("CHERRY MX 10.0N RGB", "title-1"))
+        self.device_heading = label("CHERRY MX 10.0N RGB", "title-1")
+        body.append(self.device_heading)
         self.status = label(tr("Offline · ISO-DE-Vorschau"), "dim-label")
         self.detect = button(tr("Tastatur erkennen"), lambda *_: self.hardware())
         self.live = Gtk.ToggleButton(label=tr("Live"))
@@ -165,20 +166,11 @@ class Window(Adw.ApplicationWindow):
         plus.set_tooltip_text(tr("Effektmanifest importieren"))
         studio.append(line(label(tr("Farbeffekt")), self.effect_list, plus))
 
-        deck = Gtk.Grid(column_homogeneous=True, row_homogeneous=True,
-                        column_spacing=1, row_spacing=3)
-        deck.add_css_class("deck")
-        keyboard = Gtk.ScrolledWindow(vscrollbar_policy=Gtk.PolicyType.NEVER,
-                                      propagate_natural_height=True)
-        keyboard.set_child(deck)
-        studio.append(keyboard)
-        for key_id, key in KEYS.items():
-            cap = Gtk.ToggleButton(label=key.label)
-            cap.add_css_class("key")
-            cap.add_css_class(f"cap-{len(self.key_buttons)}")
-            cap.connect("clicked", self.select_key, key_id)
-            self.key_buttons[key_id] = cap
-            deck.attach(cap, key.x, key.row, key.width, key.height // 4)
+        self.keyboard = Gtk.ScrolledWindow(vscrollbar_policy=Gtk.PolicyType.AUTOMATIC,
+                                           propagate_natural_height=True, max_content_height=290)
+        studio.append(self.keyboard)
+        self.deck_layout = None
+        self.build_keyboard()
 
         self.legend = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, max_children_per_line=9)
         studio.append(self.legend)
@@ -221,6 +213,99 @@ class Window(Adw.ApplicationWindow):
         self.profile_list.set_active_id("builtin:witcher3")
         self.update_buttons()
 
+    def build_keyboard(self):
+        generic = self.data.get("layout") == "openrgb-leds"
+        names = (self.device.led_names if generic and self.device and self.device.matches_profile(self.data)
+                 else ("",) * self.data.get("led_count", 0))
+        layout = (generic, tuple(names))
+        if self.deck_layout == layout:
+            return
+        self.deck_layout = layout
+        self.key_buttons.clear()
+        self.key_labels = {}
+        self.selected = None
+        grid = Gtk.Grid(column_homogeneous=True, row_homogeneous=True, column_spacing=2, row_spacing=3)
+        grid.add_css_class("deck")
+        self.keyboard.set_child(grid)
+        if generic:
+            title = tr("LEDs laut OpenRGB")
+            self.device_heading.set_text(self.device.name if self.device and self.device.matches_profile(self.data)
+                                         else tr("OpenRGB-Tastatur"))
+            grid.attach(label(title, "dim-label"), 0, 0, 8, 1)
+            for i, name in enumerate(names):
+                label_text = f"{i + 1} · {name.strip()[:20]}" if name.strip() else f"LED {i + 1}"
+                self.add_key(grid, f"led-{i}", label_text, i % 8, 1 + i // 8, 1, 1)
+        else:
+            self.device_heading.set_text("CHERRY MX 10.0N RGB")
+            for key_id, key in KEYS.items():
+                self.add_key(grid, key_id, key.label, key.x, key.row, key.width, key.height // 4)
+
+    def add_key(self, grid, key_id, title, x, y, width, height):
+        cap = Gtk.ToggleButton(label=title)
+        cap.add_css_class("key")
+        cap.add_css_class(f"cap-{len(self.key_buttons)}")
+        cap.connect("clicked", self.select_key, key_id)
+        self.key_buttons[key_id] = cap
+        self.key_labels[key_id] = title
+        grid.attach(cap, x, y, width, height)
+
+    @staticmethod
+    def new_device_profile(device):
+        data = new_profile()
+        mode_ids = device.profile_modes()
+        data.update(layout="openrgb-leds", name=tr("Neues Geräteprofil"), brightness=100,
+                    device_fingerprint=device.fingerprint, led_count=len(device.led_names),
+                    mode="Custom" if "Custom" in mode_ids else next(iter(mode_ids)))
+        data["keys"] = {
+            key: {"group": "", "color": "#" + device.colors[index][:3].hex()}
+            for key, index in device.mapping.items()
+        }
+        return data
+
+    def hardware_detected(self, devices):
+        if len(devices) == 1:
+            self.select_device(devices[0])
+        else:
+            self.confirming = True
+            dialog = Adw.MessageDialog.new(self, tr("Tastatur auswählen"),
+                                           tr("OpenRGB meldet mehrere Tastaturen."))
+            options = Gtk.ComboBoxText()
+            for index, device in enumerate(devices):
+                options.append(str(index), f"{device.name}  ·  {index + 1}")
+            options.set_active(0)
+            dialog.set_extra_child(options)
+            dialog.add_response("cancel", tr("Abbrechen"))
+            dialog.add_response("select", tr("Auswählen"))
+            dialog.set_close_response("cancel")
+            dialog.set_default_response("select")
+            dialog.connect("response", self.device_response, options, devices)
+            dialog.present()
+        return GLib.SOURCE_REMOVE
+
+    def device_response(self, _dialog, response, options, devices):
+        self.confirming = False
+        if response == "select":
+            self.select_device(devices[options.get_active()])
+        else:
+            self.hardware_done(None, None, False)
+
+    def select_device(self, device):
+        if self.live_active:
+            self.live.set_active(False)
+        self.device = device
+        self.mode_names = list(device.profile_modes())
+        selected = self.profile_list.get_active_id()
+        if not device.matches_profile(self.data):
+            selected = "device:new" if device.fingerprint else "builtin:witcher3"
+            self.fill_profiles(selected)
+            self.set_profile(copy.deepcopy(self.profiles[selected]))
+        else:
+            self.fill_profiles(selected)
+            self.build_keyboard()
+            self.sync_key()
+            self.paint()
+        self.hardware_done(device, None, False)
+
     def toast(self, text):
         self.overlay.add_toast(Adw.Toast.new(text))
 
@@ -228,6 +313,8 @@ class Window(Adw.ApplicationWindow):
         self.refreshing = True
         self.profile_list.remove_all()
         self.profiles = {"new": new_profile()}
+        if self.device and self.device.fingerprint:
+            self.profiles["device:new"] = self.new_device_profile(self.device)
         directories = [("builtin", BASE / "profiles")]
         if not GERMAN:
             directories.append(("builtin", BASE / "profiles-en"))
@@ -270,6 +357,7 @@ class Window(Adw.ApplicationWindow):
 
     def set_profile(self, data):
         self.data = data
+        self.build_keyboard()
         self.refreshing = True
         self.name.set_text(data["name"])
         self.level.set_value(data["brightness"])
@@ -279,6 +367,7 @@ class Window(Adw.ApplicationWindow):
         self.fill_modes()
         self.sync_key()
         self.paint()
+        self.update_buttons()
 
     def fill_modes(self):
         self.refreshing = True
@@ -297,6 +386,7 @@ class Window(Adw.ApplicationWindow):
         selected_color = self.mode_color.get_active_id()
         if selected_color in SWATCHES:
             self.data["mode_color"] = selected_color
+        self.sync_key()
         self.paint()
         self.update_buttons()
         self.queue_live()
@@ -309,11 +399,12 @@ class Window(Adw.ApplicationWindow):
         self.sync_key()
 
     def sync_key(self):
-        self.inspector.set_sensitive(self.selected is not None)
+        self.inspector.set_sensitive(self.selected is not None and
+                                     self.data.get("mode", "Custom") == "Custom")
         if self.selected is None:
             return
         self.refreshing = True
-        self.key_heading.set_text(tr("Taste {key}").format(key=self.selected))
+        self.key_heading.set_text(tr("Taste {key}").format(key=self.key_labels.get(self.selected, self.selected)))
         entry = self.data["keys"].get(self.selected, {})
         group = entry.get("group", "")
         self.group.remove_all()
@@ -465,6 +556,9 @@ class Window(Adw.ApplicationWindow):
         self.live_timer = None
         if not self.live_active or self.busy or self.confirming or self.device is None:
             return GLib.SOURCE_REMOVE
+        if not self.device.matches_profile(self.data):
+            self.live_profile_pending = False
+            return GLib.SOURCE_REMOVE
         try:
             data = self.snapshot()
             profile_pending = self.live_profile_pending
@@ -489,7 +583,7 @@ class Window(Adw.ApplicationWindow):
         for index, (key, widget) in enumerate(self.key_buttons.items()):
             item = self.data["keys"].get(key, {})
             group = GROUPS.get(item.get("group"), ("", ""))
-            text = " · ".join(filter(None, [key, group[0], item.get("action")]))
+            text = " · ".join(filter(None, [self.key_labels.get(key, key), group[0], item.get("action")]))
             widget.set_tooltip_text(text)
             widget.update_property([Gtk.AccessibleProperty.LABEL], [text])
             value = colors.get(key, "#000000") if mode == "Custom" else self.data.get("mode_color", "#ffffff")
@@ -521,7 +615,7 @@ class Window(Adw.ApplicationWindow):
         if self.palette:
             data["group_icons"] = {**self.palette.get("icons", {}), **data.get("group_icons", {})}
             data["group_colors"] = {**data.get("group_colors", {}), **self.palette.get("groups", {})}
-            if "gradient" in self.palette:
+            if "gradient" in self.palette and data.get("layout") == "iso-de":
                 unscaled = copy.deepcopy(data)
                 for item in unscaled["keys"].values():
                     item.pop("level", None)
@@ -614,8 +708,9 @@ class Window(Adw.ApplicationWindow):
 
     def update_buttons(self):
         self.detect.set_sensitive(not self.busy and not self.confirming)
-        self.live.set_sensitive(not self.confirming and (self.live_active or self.device is not None))
-        self.apply_button.set_sensitive(not self.busy and not self.confirming and self.device is not None
+        compatible = self.device is not None and self.device.matches_profile(self.data)
+        self.live.set_sensitive(not self.confirming and (self.live_active or compatible))
+        self.apply_button.set_sensitive(not self.busy and not self.confirming and compatible
                                         and self.data.get("mode", "Custom") in self.mode_names)
 
     def confirm(self):
@@ -629,7 +724,7 @@ class Window(Adw.ApplicationWindow):
         dialog = Adw.MessageDialog.new(
             self, tr("Beleuchtung übertragen?"),
             tr("„{name}“ wird an die Tastatur gesendet. "
-              "CHERRY kann diese Änderung automatisch im Gerät speichern und das bisherige Lichtprofil überschreiben.")
+              "Die Tastatur kann die Beleuchtung automatisch im Gerät speichern und das bisherige Lichtprofil überschreiben.")
             .format(name=data["name"]))
         dialog.add_response("cancel", tr("Abbrechen"))
         dialog.add_response("apply", tr("Übertragen"))
@@ -655,8 +750,11 @@ class Window(Adw.ApplicationWindow):
 
         def worker():
             try:
-                result = openrgb.run(data, expected)
-                GLib.idle_add(self.hardware_done, result, None, data is not None)
+                if data is None:
+                    GLib.idle_add(self.hardware_detected, openrgb.detect())
+                else:
+                    result = openrgb.run(data, expected)
+                    GLib.idle_add(self.hardware_done, result, None, True)
             except ERRORS as exc:
                 GLib.idle_add(self.hardware_done, None, str(exc), data is not None)
 
@@ -665,7 +763,7 @@ class Window(Adw.ApplicationWindow):
     def hardware_done(self, device, error, applied):
         self.device = device
         self.busy = False
-        self.mode_names = [mode.name for mode in device.modes] if device else ["Custom"]
+        self.mode_names = list(device.profile_modes()) if device else ["Custom"]
         self.fill_modes()
         self.update_buttons()
         if error:
@@ -674,11 +772,13 @@ class Window(Adw.ApplicationWindow):
                 self.toast(tr("Live-Übertragung wurde beendet."))
             self.status.set_text(tr("Offline · OpenRGB-SDK prüfen"))
             self.toast(error)
-        else:
-            self.status.set_text(tr("Verbunden · {region}").format(region=device.name.rsplit(" ", 1)[-1]))
+        elif device is not None:
+            self.status.set_text(tr("Verbunden · {region}").format(region=device.name))
             if applied and not self.live_active:
                 self.toast(tr("OpenRGB hat die Übertragung bestätigt"))
             self.queue_live()
+        else:
+            self.status.set_text(tr("Offline · ISO-DE-Vorschau"))
         return GLib.SOURCE_REMOVE
 
 

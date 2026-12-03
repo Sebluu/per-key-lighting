@@ -7,6 +7,18 @@ language = (os.environ.get("CHERRY_GLASS_LANG") or os.environ.get("LANGUAGE")
             or os.environ.get("LANG") or "en")
 GERMAN = language.lower().startswith("de")
 ENGLISH = {
+    'Die Tastatur meldet mehr als 512 LEDs.': 'The keyboard reports more than 512 LEDs.',
+    'OpenRGB meldet keine Tastatur mit unterstütztem Beleuchtungsmodus.': 'OpenRGB did not report a keyboard with a supported lighting mode.',
+    'Dieses Profil gehört zu einer anderen Tastatur.': 'This profile belongs to a different keyboard.',
+    'Unbekanntes Profil-Layout.': 'Unknown profile layout.',
+    'Ungültige Gerätekennung im Profil.': 'Invalid device identity in profile.',
+    'Tastatur auswählen': 'Select keyboard',
+    'OpenRGB meldet mehrere Tastaturen.': 'OpenRGB reports more than one keyboard.',
+    'Neues Geräteprofil': 'New device profile',
+    'LEDs laut OpenRGB': 'LEDs reported by OpenRGB',
+    'OpenRGB-Tastatur': 'OpenRGB keyboard',
+    'Die Tastatur kann die Beleuchtung automatisch im Gerät speichern und das bisherige Lichtprofil überschreiben.': 'The keyboard may save the lighting automatically and overwrite the previous onboard profile.',
+    '„{name}“ wird an die Tastatur gesendet. Die Tastatur kann die Beleuchtung automatisch im Gerät speichern und das bisherige Lichtprofil überschreiben.': '“{name}” will be sent to the keyboard. It may save the lighting automatically and overwrite the previous onboard profile.',
     'Gruppensymbol': 'Group icon',
     'Symbol ändern': 'Change icon',
     'Standard': 'Default',

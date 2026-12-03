@@ -2,7 +2,7 @@
 
 **RGB keyboard control over OpenRGB**
 
-Set per-key RGB colors and brightness, preview a profile, and switch lighting live from a Linux desktop app. The supported model is the **CHERRY MX 10.0N RGB** with a German ISO layout. Editable lighting profiles for The Witcher 3 and Crimson Desert are included. [Deutsche Anleitung](README.de.md)
+Set per-key RGB colors and brightness, preview a profile, and switch lighting live from a Linux desktop app. Select an OpenRGB keyboard to edit its reported LEDs and supported effects. The **CHERRY MX 10.0N RGB** also has a dedicated German ISO keyboard layout. Editable lighting profiles for The Witcher 3 and Crimson Desert are included. [Deutsche Anleitung](README.de.md)
 
 Per-Key Lighting is a standalone GTK 4 and libadwaita client. It connects to a running OpenRGB instance through the local SDK. OpenRGB provides the device driver and communicates with the keyboard. English and German follow the desktop locale.
 
@@ -35,7 +35,7 @@ CHERRY_GLASS_LANG=en /usr/bin/python3 app.py
 CHERRY_GLASS_LANG=de /usr/bin/python3 app.py
 ```
 
-The editor opens in preview mode. Click **Detect keyboard** to connect. OpenRGB handles USB device permissions. Follow [OpenRGB's udev setup](https://openrgb.org/udev.html) if it cannot see the keyboard.
+The editor opens in preview mode. Click **Detect keyboard** to connect, then choose a device if OpenRGB reports several keyboards. OpenRGB handles USB device permissions. Follow [OpenRGB's udev setup](https://openrgb.org/udev.html) if it cannot see the keyboard.
 
 **OpenRGB driver compatibility:** The original OpenRGB 1.1 CHERRY driver can transfer only part of the per-key colors on a board previously configured by CHERRY Utility. Use an OpenRGB build that includes the [CHERRY color-transfer fix](https://gitlab.com/CalcProgrammer1/OpenRGB/-/blob/1b5cb463003010e0e8532e6c71dc28633876b81c/Controllers/CherryKeyboardController/RGBController_CherryKeyboard.cpp#L358). The pipeline build from December 2, 2026 was tested with an EU MX 10.0N. [Official OpenRGB downloads](https://openrgb.org/releases.html)
 
@@ -66,7 +66,10 @@ Use the **+** button beside **Color effect** to import [the example effect](effe
 
 ## Compatibility and security
 
-- Tested on one EU MX 10.0N via the corrected OpenRGB driver. The EU function-row offset is based on device observations. F10 and Pause follow the neighboring sequence. The US controller can be detected, but its physical layout and mapping are unverified. Only the German ISO layout is provided.
+- **Other keyboards:** the generic LED view uses the LED entries supplied by OpenRGB. A single reported LED may control a zone instead of a key. The view labels entries with their SDK names where available, without inferring the physical layout. Create a device profile and map actions to those entries yourself. Profiles are bound to the reported model and LED layout. The bundled German ISO game profiles work only with the dedicated CHERRY mapping.
+- **Mode limits:** generic mode selection uses the device-wide modes available over the OpenRGB SDK. A device with a per-LED mode exposes LED colors; a device with firmware effects alone exposes those supported effects. Special effects or zone controls that are not exposed as device-wide SDK modes may still need the OpenRGB interface.
+
+- Hardware-tested on one EU MX 10.0N via the corrected OpenRGB driver. Generic keyboards were tested with simulated OpenRGB responses. The EU function-row offset is based on device observations. F10 and Pause follow the neighboring sequence. The US controller can be detected, but its physical layout and mapping are unverified. Only the German ISO layout is provided.
 - Run the app and OpenRGB as a regular user. The SDK endpoint is fixed to IPv4 loopback. Keep the OpenRGB server bound to localhost. Local users or processes with access to that endpoint may also send SDK commands. Use a single OpenRGB instance and pause other RGB effects or SDK clients while applying changes.
 - Profile and effect imports are size-limited, validated JSON. They contain data only. Custom symbols are rendered as text. No external binaries, firmware, drivers, game assets, or user configuration are included in this repository.
 - The on-screen preview and SDK acknowledgement confirm RGB values, while the actual appearance depends on the LEDs, firmware, and keycaps.

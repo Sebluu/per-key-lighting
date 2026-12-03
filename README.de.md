@@ -2,7 +2,7 @@
 
 **RGB-Tastaturbeleuchtung über OpenRGB steuern**
 
-Farben und Helligkeit pro Taste einstellen, Profile am Bildschirm ansehen und die Beleuchtung live wechseln. Unterstützt wird die **CHERRY MX 10.0N RGB** mit deutschem ISO-Layout. Editierbare Lichtprofile für The Witcher 3 und Crimson Desert sind enthalten. [English documentation](README.md)
+Farben und Helligkeit pro Taste einstellen, Profile am Bildschirm ansehen und die Beleuchtung live wechseln. Für die **CHERRY MX 10.0N RGB** gibt es eine eigene deutsche ISO-Tastaturansicht. Andere OpenRGB-Tastaturen lassen sich über ihre gemeldeten LEDs und verfügbaren Gerätemodi steuern. Editierbare Lichtprofile für The Witcher 3 und Crimson Desert sind enthalten. [English documentation](README.md)
 
 Per-Key Lighting ist eine eigenständige Linux-App mit GTK 4 und libadwaita. Sie verbindet sich über das lokale SDK mit OpenRGB. OpenRGB stellt den Treiber bereit und kommuniziert mit der Tastatur.
 
@@ -75,6 +75,11 @@ Profile nutzen `schema: "cherry-glass.profile"`, `version: 1` und `layout: "iso-
 OpenRGB kennzeichnet den CHERRY-Modus **Custom** und diverse Effekte als automatisch speichernd. Schon das Übertragen kann also vorhandene Beleuchtung im Gerätespeicher ersetzen. Wenn die aktuelle Beleuchtung wichtig ist, vorher ein verfügbares OpenRGB-Profil sichern und kontrollieren, ob es die gewünschten Farben enthält. Per-Key Lighting legt vor jedem Schreibversuch den zuletzt vom OpenRGB-Server gemeldeten Zustand als `last-openrgb-snapshot.json` ab. Das ist ein Diagnoseabbild des SDK-Zustands. Für eine Sicherung des vollständigen Gerätespeichers reicht es nicht aus. Ein bereits überschriebenes Witcher-Profil lässt sich nur wiederherstellen, wenn eine separate Kopie existiert oder es noch an anderer Stelle gespeichert ist.
 
 Nur OpenRGB greift direkt auf die Hardware zu. Per-Key Lighting verwendet den SDK-Server über Loopback und serialisiert seine eigenen Vorgänge. Während der Übertragung bitte keine OpenRGB-Effektschleife, anderen RGB-Client oder erneute Gerätesuche starten. Das SDK kann konkurrierende Einstellungen anderer Clients nicht exklusiv sperren. Die App prüft Modell, Hersteller, Matrix und Modus vor der Übertragung. Die SDK-Rückmeldung bestätigt den Serverzustand. Die tatsächliche Darstellung muss am Gerät kontrolliert werden. EU- und US-Modellkennung werden erkannt. Die Tastenansicht und Koordinaten setzen eine physische ISO-DE-Tastatur voraus.
+
+
+## Weitere OpenRGB-Tastaturen
+
+Meldet OpenRGB mehrere Tastaturen, kannst du nach der Erkennung ein Gerät auswählen. Für andere Modelle zeigt die App die von OpenRGB gemeldeten LEDs oder Beleuchtungszonen. Die Benennung hängt vom Treiber ab. Geräteprofile sind an die gemeldete LED-Zuordnung des Modells gebunden. Die mitgelieferten ISO-DE-Spielprofile sind für die CHERRY-Ansicht gedacht. Gerätespezifische Zonenfunktionen ohne entsprechenden SDK-Modus bleiben in OpenRGB zu bedienen. Die allgemeine Ansicht wurde mit simulierten Geräten geprüft.
 
 ## Prüfung und Quellen
 

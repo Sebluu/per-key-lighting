@@ -36,7 +36,7 @@ def mode(name, color_mode, brightness=4):
 
 
 def controller(name="Cherry Keyboard MX BOARD 10.0N FL RGB (EU)", active=1, colors=None, modes=None):
-    data = struct.pack("<I", 5)
+    data = struct.pack("<I", 2 if name == "Other keyboard" else 5)
     data += b"".join(map(string, [name, "Cherry", "Keyboard", "", "Serial", "HID: /dev/hidraw1"]))
     data += struct.pack("<Hi", 2, active) + b"".join(modes or [mode("Custom", 1), mode("Wave", 2)])
     matrix = struct.pack("<II126I", 6, 21, *(item for row in MATRIX for item in row))
@@ -53,12 +53,13 @@ def packet(kind, data, index=0):
 
 
 class FakeConnection:
-    def __init__(self):
+    def __init__(self, keyboard_name="Cherry Keyboard MX BOARD 10.0N FL RGB (EU)"):
         self.pending = bytearray()
         self.writes = []
         self.active = 1
         self.colors = None
         self.modes = [mode("Custom", 1), mode("Wave", 2)]
+        self.keyboard_name = keyboard_name
 
     def recv(self, count):
         count = min(count, 7)
@@ -77,7 +78,7 @@ class FakeConnection:
         elif kind == 0:
             self.pending += packet(kind, struct.pack("<I", 2))
         elif kind == 1:
-            name = "Other keyboard" if index == 0 else "Cherry Keyboard MX BOARD 10.0N FL RGB (EU)"
+            name = "Other keyboard" if index == 0 else self.keyboard_name
             self.pending += packet(kind, controller(name, self.active, self.colors, self.modes), index)
         elif kind == 1101:
             assert index == 1 and struct.unpack_from("<I", payload)[0] == len(payload)
@@ -187,6 +188,39 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual(connection.colors[30 * 4:31 * 4], bytes.fromhex("ffffff00"))
         self.assertEqual(connection.colors[24 * 4:25 * 4], bytes.fromhex("ffd50000"))
         self.assertEqual(connection.colors[36 * 4:37 * 4], bytes(4))
+
+    def test_generic_keyboard_uses_device_bound_raw_led_ids(self):
+        device = openrgb.parse_device(3, controller("Mock keyboard"))
+        self.assertEqual(device.layout, "openrgb-leds")
+        self.assertEqual(device.mapping["led-24"], 24)
+        self.assertEqual(device.led_names[24], "Keyboard LED 24")
+        classic = read(BASE / "profiles" / "crimson-desert.json", profile)
+        self.assertFalse(device.matches_profile(classic))
+        generic = dict(classic, layout="openrgb-leds", device_fingerprint=device.fingerprint,
+                       led_count=len(device.led_names), keys={"led-24": {"group": "", "color": "#12abff"}})
+        self.assertTrue(device.matches_profile(profile(generic)))
+        self.assertEqual(render(generic)["led-24"], "#12abff")
+        generic["keys"]["W"] = {"group": "movement"}
+        with self.assertRaises(ValueError):
+            profile(generic)
+
+    def test_generic_sdk_write_preserves_unedited_leds(self):
+        connection = FakeConnection("Mock keyboard")
+        connection.colors = bytes.fromhex("11223300") * 126
+        client = openrgb.Client(connection)
+        device = client.device()
+        data = read(BASE / "profiles" / "crimson-desert.json", profile)
+        data.update(layout="openrgb-leds", device_fingerprint=device.fingerprint,
+                    led_count=len(device.led_names), keys={"led-24": {"group": "", "color": "#12abff"}})
+        with tempfile.TemporaryDirectory() as working, patch.object(openrgb, "DATA", Path(working)):
+            openrgb.apply(client, device, profile(data))
+        self.assertEqual(connection.colors[24 * 4:25 * 4], bytes.fromhex("12abff00"))
+        self.assertEqual(connection.colors[25 * 4:26 * 4], bytes.fromhex("11223300"))
+        data["device_fingerprint"] = "0" * 64
+        before = len(connection.writes)
+        with self.assertRaises(ValueError):
+            openrgb.apply(client, device, data)
+        self.assertEqual(len(connection.writes), before)
 
     def test_rejects_malformed_controller(self):
         with self.assertRaises(ValueError):

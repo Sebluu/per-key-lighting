@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 """Run inside an isolated graphical session, without opening an SDK connection."""
 import sys
+from types import SimpleNamespace
+from test_project import controller
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -40,7 +42,7 @@ def check():
         window.icon_response(None, "save", "grapple", Gtk.Entry(text="★"))
         assert window.snapshot()["group_icons"]["grapple"] == "★"
         window.live_active = True
-        window.device = object()
+        window.device = SimpleNamespace(matches_profile=lambda data: True)
         window.live_last = window.frame_signature(window.snapshot())
         writes = []
         window.hardware = writes.append
@@ -64,6 +66,16 @@ def check():
         window.send_live()
         assert len(writes) == 2 and writes[-1]["name"] == "The Witcher 3: Wild Hunt"
         assert not window.live_profile_pending
+        window.live_active = False
+        mock = app.openrgb.parse_device(1, controller("Mock keyboard"))
+        window.select_device(mock)
+        assert window.data["layout"] == "openrgb-leds" and len(window.key_buttons) == 126
+        assert window.apply_button.get_sensitive()
+        window.key_buttons["led-24"].emit("clicked")
+        window.key_color.set_active_id("#ff0000")
+        assert window.snapshot()["keys"]["led-24"]["color"] == "#ff0000"
+        window.profile_list.set_active_id("builtin:witcher3")
+        assert not window.apply_button.get_sensitive()
         print("GTK smoke test passed")
     except Exception as exc:
         failures.append(exc)
