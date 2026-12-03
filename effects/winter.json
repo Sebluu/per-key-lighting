@@ -1,0 +1,14 @@
+{
+  "schema": "cherry-glass.effect",
+  "version": 1,
+  "name": "Frostlicht",
+  "gradient": {"axis": "horizontal", "start": "#12233c", "end": "#3f2453"},
+  "icons": {"movement": "❄", "magic": "✧"},
+  "groups": {
+    "movement": "#7decfa",
+    "combat": "#ff8793",
+    "grapple": "#a7afff",
+    "mount": "#eeba85",
+    "food": "#c0e8a4"
+  }
+}

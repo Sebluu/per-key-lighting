@@ -1,0 +1,159 @@
+{
+  "schema": "cherry-glass.profile",
+  "version": 1,
+  "name": "Crimson Desert · Classic",
+  "layout": "iso-de",
+  "brightness": 100,
+  "mode": "Custom",
+  "keys": {
+    "W": {
+      "group": "movement",
+      "action": "Move"
+    },
+    "A": {
+      "group": "movement",
+      "action": "Move"
+    },
+    "S": {
+      "group": "movement",
+      "action": "Move"
+    },
+    "D": {
+      "group": "movement",
+      "action": "Move"
+    },
+    "Alt": {
+      "group": "movement",
+      "action": "Roll / evade, depending on input options"
+    },
+    "Shift": {
+      "group": "movement",
+      "action": "Run / sprint; modifier for certain attacks"
+    },
+    "Leertaste": {
+      "group": "movement",
+      "action": "Jump; contextual vault during an attack"
+    },
+    "C": {
+      "group": "movement",
+      "action": "Crouch / slide"
+    },
+    "Strg": {
+      "group": "combat",
+      "action": "Guard / aim; focus on an interaction target in context"
+    },
+    "Fest": {
+      "group": "combat",
+      "action": "Lock on; check your preset"
+    },
+    "Z": {
+      "group": "combat",
+      "action": "Swap weapons; check Y/Z in-game"
+    },
+    "F": {
+      "group": "grapple",
+      "action": "Kick / punch; F + left or right mouse button: grapple, depending on skill"
+    },
+    "E": {
+      "group": "interact",
+      "action": "Interaction 1, loot, or next option; hold behavior depends on context"
+    },
+    "R": {
+      "group": "interact",
+      "action": "Interaction 2, put down / possibly dismount; check your preset"
+    },
+    "T": {
+      "group": "interact",
+      "action": "Interaction 3; stow weapon in the Classic reference"
+    },
+    "G": {
+      "group": "interact",
+      "action": "Interaction 4"
+    },
+    "H": {
+      "group": "mount",
+      "action": "Call mount"
+    },
+    "F1": {
+      "group": "wheel",
+      "action": "Companion quick slot"
+    },
+    "F2": {
+      "group": "wheel",
+      "action": "Equipment quick slot"
+    },
+    "B": {
+      "group": "wheel",
+      "action": "Use equipment"
+    },
+    "F3": {
+      "group": "food",
+      "action": "Food / skill quick slot; verify tap versus hold",
+      "color": "#ffffff"
+    },
+    "Tab": {
+      "group": "magic",
+      "action": "Axiom Force",
+      "color": "#008cff"
+    },
+    "Q": {
+      "group": "magic",
+      "action": "Hold for precise Axiom control; other actions are context-dependent"
+    },
+    "1": {
+      "group": "magic",
+      "action": "Flame; element quick slot if enabled"
+    },
+    "2": {
+      "group": "magic",
+      "action": "Frost; element quick slot if enabled"
+    },
+    "3": {
+      "group": "magic",
+      "action": "Lightning; element quick slot if enabled"
+    },
+    "4": {
+      "group": "magic",
+      "action": "Wind; element quick slot if enabled"
+    },
+    "I": {
+      "group": "menu",
+      "action": "Inventory"
+    },
+    "M": {
+      "group": "menu",
+      "action": "Map"
+    },
+    "K": {
+      "group": "menu",
+      "action": "Skills"
+    },
+    "J": {
+      "group": "menu",
+      "action": "Journal"
+    },
+    "X": {
+      "group": "combat",
+      "action": "Focus in the Classic PC preset"
+    }
+  },
+  "notes": "Based on Classic mouse and keyboard controls. Later patches added presets and options for interactions, evasion and element quick slots. Verify R for dismount, 1–4, Y/Z and tap/hold behavior in your preset. F4 has no verified default action in the sources. Grappling requires an unlocked skill and the right combat context.",
+  "sources": [
+    "https://crimsondesert.pearlabyss.com/en-US/News/Notice/Detail?_boardNo=84",
+    "https://crimsondesert.pearlabyss.com/en-us/News/Notice/Detail?_boardNo=76",
+    "https://crimsondesert.pearlabyss.com/en-US/News/Notice/",
+    "https://games.gg/crimson-desert/guides/crimson-desert-best-controls-settings-for-pc-and-console/",
+    "https://crimsondesert.gaming.tools/skills/wrestle"
+  ],
+  "group_colors": {
+    "movement": "#00dfff",
+    "combat": "#ff1600",
+    "grapple": "#a000ff",
+    "interact": "#0055ff",
+    "mount": "#ff6900",
+    "wheel": "#ffd500",
+    "food": "#63ff00",
+    "magic": "#ff0085",
+    "menu": "#8f969f"
+  }
+}

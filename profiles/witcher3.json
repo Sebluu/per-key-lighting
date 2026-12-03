@@ -1,0 +1,144 @@
+{
+  "schema": "cherry-glass.profile",
+  "version": 1,
+  "name": "The Witcher 3: Wild Hunt",
+  "layout": "iso-de",
+  "brightness": 100,
+  "mode": "Custom",
+  "keys": {
+    "W": {
+      "group": "movement",
+      "action": "Bewegen"
+    },
+    "A": {
+      "group": "movement",
+      "action": "Bewegen"
+    },
+    "S": {
+      "group": "movement",
+      "action": "Bewegen"
+    },
+    "D": {
+      "group": "movement",
+      "action": "Bewegen"
+    },
+    "Alt": {
+      "group": "movement",
+      "action": "Ausweichen"
+    },
+    "Leertaste": {
+      "group": "movement",
+      "action": "Springen, klettern, auftauchen; im Kampf rollen"
+    },
+    "Shift": {
+      "group": "movement",
+      "action": "Sprint; auf dem Pferd schneller; + Linksklick: schwerer Angriff"
+    },
+    "Strg": {
+      "group": "movement",
+      "action": "Gehen / Laufen umschalten"
+    },
+    "1": {
+      "group": "combat",
+      "action": "Stahlschwert ziehen"
+    },
+    "2": {
+      "group": "combat",
+      "action": "Silberschwert ziehen"
+    },
+    "Z": {
+      "group": "combat",
+      "action": "Ziel erfassen · Y/Z im Spiel prüfen"
+    },
+    "Q": {
+      "group": "magic",
+      "action": "Aktives Zeichen wirken"
+    },
+    "3": {
+      "group": "magic",
+      "action": "Aard wählen"
+    },
+    "4": {
+      "group": "magic",
+      "action": "Yrden wählen"
+    },
+    "5": {
+      "group": "magic",
+      "action": "Igni wählen"
+    },
+    "6": {
+      "group": "magic",
+      "action": "Quen wählen"
+    },
+    "7": {
+      "group": "magic",
+      "action": "Axii wählen"
+    },
+    "E": {
+      "group": "interact",
+      "action": "Interagieren; zu Pferd absteigen"
+    },
+    "X": {
+      "group": "mount",
+      "action": "Plötze rufen / Pferd anhalten"
+    },
+    "Tab": {
+      "group": "wheel",
+      "action": "Schnellzugriffsmenü für Zeichen und Ausrüstung"
+    },
+    "R": {
+      "group": "food",
+      "action": "Verbrauchsplatz 1"
+    },
+    "F": {
+      "group": "food",
+      "action": "Verbrauchsplatz 2"
+    },
+    "T": {
+      "group": "food",
+      "action": "Verbrauchsplatz 3 · Belegung prüfen"
+    },
+    "Y": {
+      "group": "food",
+      "action": "Verbrauchsplatz 4 · Y/Z prüfen"
+    },
+    "Esc": {
+      "group": "menu",
+      "action": "Pause"
+    },
+    "I": {
+      "group": "menu",
+      "action": "Inventar"
+    },
+    "M": {
+      "group": "menu",
+      "action": "Karte"
+    },
+    "K": {
+      "group": "menu",
+      "action": "Charakter"
+    },
+    "J": {
+      "group": "menu",
+      "action": "Quests"
+    }
+  },
+  "notes": "Grundbelegung laut PC-Handbuch, ergänzt um dokumentierte PC-Belegungen. T/Y für Verbrauchsplätze 3/4 und Z für Zielerfassung bitte im Spiel auf QWERTZ prüfen. Bei scancodebasierter Übernahme können Y und Z vertauscht sein. Für F1–F4 ist keine verlässliche Standardaktion belegt. Nahrung, Tränke und Absude liegen auf den belegten Verbrauchsplätzen. Schnellzeichen hängen von der Spieloption ab. Mausaktionen erscheinen als Kontext bei den beteiligten Tasten.",
+  "sources": [
+    "CD PROJEKT RED · PC-Handbuch, Seite 4: https://cdn-l-thewitcher.cdprojektred.com/media/TW3/Pdf/Manuals/PC/The_Witcher_3_Wild_Hunt_Game_Manual_PC_GB.pdf#page=4",
+    "CD PROJEKT RED · Belegung im Spiel prüfen: https://support.cdprojektred.com/en/witcher-3/pc/gameplay/issue/2993/i-am-experiencing-issues-with-controls-5",
+    "Ergänzende PC-Tabelle von 2023 · Zeichenreihenfolge und Slots 3/4: https://www.magicgameworld.com/the-witcher-3-wild-hunt-pc-keyboard-gamepad-controls-guide/",
+    "Quellen geprüft am 03.12.2026"
+  ],
+  "group_colors": {
+    "movement": "#00dfff",
+    "combat": "#ff1600",
+    "grapple": "#a000ff",
+    "interact": "#0055ff",
+    "mount": "#ff6900",
+    "wheel": "#ffd500",
+    "food": "#63ff00",
+    "magic": "#ff0085",
+    "menu": "#8f969f"
+  }
+}

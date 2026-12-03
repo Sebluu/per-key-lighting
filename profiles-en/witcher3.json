@@ -1,0 +1,143 @@
+{
+  "schema": "cherry-glass.profile",
+  "version": 1,
+  "name": "The Witcher 3: Wild Hunt",
+  "layout": "iso-de",
+  "brightness": 100,
+  "mode": "Custom",
+  "keys": {
+    "W": {
+      "group": "movement",
+      "action": "Move"
+    },
+    "A": {
+      "group": "movement",
+      "action": "Move"
+    },
+    "S": {
+      "group": "movement",
+      "action": "Move"
+    },
+    "D": {
+      "group": "movement",
+      "action": "Move"
+    },
+    "Alt": {
+      "group": "movement",
+      "action": "Dodge"
+    },
+    "Leertaste": {
+      "group": "movement",
+      "action": "Jump, climb, or surface; roll in combat"
+    },
+    "Shift": {
+      "group": "movement",
+      "action": "Sprint; ride faster; Shift + left click: strong attack"
+    },
+    "Strg": {
+      "group": "movement",
+      "action": "Toggle walking and running"
+    },
+    "1": {
+      "group": "combat",
+      "action": "Draw steel sword"
+    },
+    "2": {
+      "group": "combat",
+      "action": "Draw silver sword"
+    },
+    "Z": {
+      "group": "combat",
+      "action": "Lock on; check the Y/Z binding in-game"
+    },
+    "Q": {
+      "group": "magic",
+      "action": "Cast the selected Sign"
+    },
+    "3": {
+      "group": "magic",
+      "action": "Select Aard"
+    },
+    "4": {
+      "group": "magic",
+      "action": "Select Yrden"
+    },
+    "5": {
+      "group": "magic",
+      "action": "Select Igni"
+    },
+    "6": {
+      "group": "magic",
+      "action": "Select Quen"
+    },
+    "7": {
+      "group": "magic",
+      "action": "Select Axii"
+    },
+    "E": {
+      "group": "interact",
+      "action": "Interact; dismount when mounted"
+    },
+    "X": {
+      "group": "mount",
+      "action": "Call Roach or stop the horse"
+    },
+    "Tab": {
+      "group": "wheel",
+      "action": "Quick access: Signs and equipment"
+    },
+    "R": {
+      "group": "food",
+      "action": "Consumable slot 1"
+    },
+    "F": {
+      "group": "food",
+      "action": "Consumable slot 2"
+    },
+    "T": {
+      "group": "food",
+      "action": "Consumable slot 3; verify in-game"
+    },
+    "Y": {
+      "group": "food",
+      "action": "Consumable slot 4; check Y/Z in-game"
+    },
+    "Esc": {
+      "group": "menu",
+      "action": "Pause"
+    },
+    "I": {
+      "group": "menu",
+      "action": "Inventory"
+    },
+    "M": {
+      "group": "menu",
+      "action": "Map"
+    },
+    "K": {
+      "group": "menu",
+      "action": "Character"
+    },
+    "J": {
+      "group": "menu",
+      "action": "Quests"
+    }
+  },
+  "notes": "Based on the PC manual and documented PC bindings. Verify the extra consumable slots and Y/Z on your German keyboard. F1–F4 have no verified default action in the sources. Quick Sign Casting depends on your game settings.",
+  "sources": [
+    "https://cdn-l-thewitcher.cdprojektred.com/media/TW3/Pdf/Manuals/PC/The_Witcher_3_Wild_Hunt_Game_Manual_PC_GB.pdf#page=4",
+    "https://support.cdprojektred.com/en/witcher-3/pc/gameplay/issue/2993/i-am-experiencing-issues-with-controls-5",
+    "https://www.magicgameworld.com/the-witcher-3-wild-hunt-pc-keyboard-gamepad-controls-guide/"
+  ],
+  "group_colors": {
+    "movement": "#00dfff",
+    "combat": "#ff1600",
+    "grapple": "#a000ff",
+    "interact": "#0055ff",
+    "mount": "#ff6900",
+    "wheel": "#ffd500",
+    "food": "#63ff00",
+    "magic": "#ff0085",
+    "menu": "#8f969f"
+  }
+}

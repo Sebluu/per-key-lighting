@@ -1,0 +1,160 @@
+{
+  "schema": "cherry-glass.profile",
+  "version": 1,
+  "name": "Crimson Desert · Klassisch",
+  "layout": "iso-de",
+  "brightness": 100,
+  "mode": "Custom",
+  "keys": {
+    "W": {
+      "group": "movement",
+      "action": "Bewegen"
+    },
+    "A": {
+      "group": "movement",
+      "action": "Bewegen"
+    },
+    "S": {
+      "group": "movement",
+      "action": "Bewegen"
+    },
+    "D": {
+      "group": "movement",
+      "action": "Bewegen"
+    },
+    "Alt": {
+      "group": "movement",
+      "action": "Rollen / Ausweichen · abhängig von Eingabeoption"
+    },
+    "Shift": {
+      "group": "movement",
+      "action": "Laufen / Sprinten; auch Modifikator für Kampffähigkeiten"
+    },
+    "Leertaste": {
+      "group": "movement",
+      "action": "Springen; im Angriff kontextabhängiger Vault"
+    },
+    "C": {
+      "group": "movement",
+      "action": "Ducken / Rutschen"
+    },
+    "Strg": {
+      "group": "combat",
+      "action": "Deckung / Zielen; kontextabhängig Interaktionsfokus"
+    },
+    "Fest": {
+      "group": "combat",
+      "action": "Ziel fixieren · Preset prüfen"
+    },
+    "Z": {
+      "group": "combat",
+      "action": "Waffenwechsel · Y/Z prüfen"
+    },
+    "F": {
+      "group": "grapple",
+      "action": "Tritt / Schlag; F + linke oder rechte Maustaste: Grappling (Wurf / Lariat je nach Fähigkeit)"
+    },
+    "E": {
+      "group": "interact",
+      "action": "Interaktion 1, Beute aufnehmen oder nächste Auswahl; Halten abhängig vom Kontext"
+    },
+    "R": {
+      "group": "interact",
+      "action": "Interaktion 2, ablegen / ggf. absteigen · Preset prüfen"
+    },
+    "T": {
+      "group": "interact",
+      "action": "Interaktion 3; Waffe verstauen laut klassischer Referenz"
+    },
+    "G": {
+      "group": "interact",
+      "action": "Interaktion 4"
+    },
+    "H": {
+      "group": "mount",
+      "action": "Reittier rufen"
+    },
+    "F1": {
+      "group": "wheel",
+      "action": "Gefährten-Schnellauswahl"
+    },
+    "F2": {
+      "group": "wheel",
+      "action": "Ausrüstungs-Schnellauswahl"
+    },
+    "B": {
+      "group": "wheel",
+      "action": "Ausrüstung verwenden"
+    },
+    "F3": {
+      "group": "food",
+      "action": "Proviant- / Fähigkeiten-Schnellauswahl · Antippen/Halten im Spiel prüfen",
+      "color": "#ffffff"
+    },
+    "Tab": {
+      "group": "magic",
+      "action": "Axiom-Kraft",
+      "color": "#008cff"
+    },
+    "Q": {
+      "group": "magic",
+      "action": "Präzise Axiom-Kontrolle (halten); weitere kontextabhängige Belegungen"
+    },
+    "1": {
+      "group": "magic",
+      "action": "Flamme · Element-Schnellauswahl, falls aktiviert"
+    },
+    "2": {
+      "group": "magic",
+      "action": "Frost · Element-Schnellauswahl, falls aktiviert"
+    },
+    "3": {
+      "group": "magic",
+      "action": "Blitz · Element-Schnellauswahl, falls aktiviert"
+    },
+    "4": {
+      "group": "magic",
+      "action": "Wind · Element-Schnellauswahl, falls aktiviert"
+    },
+    "I": {
+      "group": "menu",
+      "action": "Inventar"
+    },
+    "M": {
+      "group": "menu",
+      "action": "Karte"
+    },
+    "K": {
+      "group": "menu",
+      "action": "Fähigkeiten"
+    },
+    "J": {
+      "group": "menu",
+      "action": "Tagebuch"
+    },
+    "X": {
+      "group": "combat",
+      "action": "Fokus · klassische PC-Belegung"
+    }
+  },
+  "notes": "Tab leuchtet blau. F3 ist als Schnellauswahl hellweiß hervorgehoben. Ausgangspunkt ist die klassische Maus-/Tastaturbelegung. Pearl Abyss führt seit 1.04.00 mehrere Presets und Optionen für Interaktion und Ausweichen. Die bis 2.06.01 gesichteten Patchnotes liefern keine vollständige aktuelle Tastentabelle. Insbesondere R beim Absteigen, die Elementtasten 1–4 und den Wechsel zwischen Antippen/Halten im eigenen Preset prüfen. Für F4 wurde keine zuverlässige Standardaktion gefunden. Bei Z auch die QWERTZ-Zuordnung prüfen. Grappling setzt eine freigeschaltete Fähigkeit und den passenden Kampfkontext voraus.",
+  "sources": [
+    "Pearl Abyss · Presets, Ausweichen und geänderte Interaktionen: https://crimsondesert.pearlabyss.com/en-US/News/Notice/Detail?_boardNo=84",
+    "Pearl Abyss · Q für präzise Axiom-Kontrolle: https://crimsondesert.pearlabyss.com/en-us/News/Notice/Detail?_boardNo=76",
+    "Pearl Abyss · Patchstand: https://crimsondesert.pearlabyss.com/en-US/News/Notice/",
+    "PC-Belegung und Kontextkombinationen (Drittquelle): https://games.gg/crimson-desert/guides/crimson-desert-best-controls-settings-for-pc-and-console/",
+    "Grappling · Spieldatenauszug 2.05.01: https://crimsondesert.gaming.tools/skills/wrestle",
+    "Quellen geprüft am 03.12.2026"
+  ],
+  "group_colors": {
+    "movement": "#00dfff",
+    "combat": "#ff1600",
+    "grapple": "#a000ff",
+    "interact": "#0055ff",
+    "mount": "#ff6900",
+    "wheel": "#ffd500",
+    "food": "#63ff00",
+    "magic": "#ff0085",
+    "menu": "#8f969f"
+  }
+}
