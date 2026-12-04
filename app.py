@@ -17,7 +17,7 @@ from gi.repository import Adw, Gio, GLib, Gtk
 from i18n import GERMAN, tr
 import openrgb
 from layout import KEYS
-from motion import effect_modes, grid_points, pattern_frame
+from motion import effect_modes, grid_points, pattern_device_mode, pattern_frame
 from model import BASE, CONFIG, DATA, GROUPS, GROUP_ICONS, SWATCHES, effect, new_profile, profile, read, render, save, validate_icons, write
 
 APP_ID = "io.github.cherryglass.Utility"
@@ -185,10 +185,11 @@ class Window(Adw.ApplicationWindow):
         self.motion_canvas.set_draw_func(self.draw_motion)
         self.motion_preview_button = button(tr("Vorschau starten"), self.toggle_preview)
         self.motion_play_button = button(tr("Muster auf Tastatur starten"), self.toggle_pattern)
+        self.motion_fallback = button("", self.confirm_pattern_fallback)
         self.motion_status = label("", "dim-label")
         self.motion_panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=7, visible=False)
         self.motion_panel.append(line(label(tr("Bewegtes Muster"), "title-3"), self.motion_preview_button,
-                                      self.motion_play_button))
+                                      self.motion_play_button, self.motion_fallback))
         self.motion_panel.append(self.motion_canvas)
         self.motion_panel.append(self.motion_status)
         studio.append(self.motion_panel)
@@ -610,6 +611,19 @@ class Window(Adw.ApplicationWindow):
             self.motion_preview_button.set_label(tr("Vorschau starten"))
             self.motion_canvas.queue_draw()
 
+    def pattern_fallback_mode(self):
+        pattern = self.palette.get("motion")
+        if pattern and self.device and self.device.matches_profile(self.data):
+            return pattern_device_mode(pattern, self.mode_names)
+        return None
+
+    def confirm_pattern_fallback(self, *_):
+        mode = self.pattern_fallback_mode()
+        if mode and not self.busy and not self.confirming:
+            self.live.set_active(False)
+            self.mode.set_active_id(mode)
+            self.confirm()
+
     def toggle_pattern(self, *_):
         if self.pattern_stop is not None:
             self.stop_pattern()
@@ -876,6 +890,13 @@ class Window(Adw.ApplicationWindow):
         message = (tr("Animation läuft auf der Tastatur.") if self.pattern_stop is not None
                    else tr("Hardware-Vorschau verfügbar im Direct-Modus ohne automatische Speicherung.")
                    if can_animate else tr("Deine Tastatur unterstützt keine sichere Übertragung eigener Animationen."))
+        fallback = self.pattern_fallback_mode() if not can_animate else None
+        self.motion_fallback.set_visible(fallback is not None)
+        self.motion_fallback.set_sensitive(not self.busy and not self.confirming)
+        if fallback:
+            title = effect_modes(self.mode_names).get(fallback, fallback)
+            self.motion_fallback.set_label(tr("Ähnlichen Geräteeffekt verwenden: {effect}").format(effect=title))
+            message = tr("Eigene Muster laufen hier in der Vorschau. Die Tastatur kann einen ähnlichen eingebauten Effekt abspielen.")
         self.motion_status.set_text(message)
         self.apply_button.set_sensitive(not self.busy and not self.confirming and compatible
                                         and self.data.get("mode", "Custom") in self.mode_names)

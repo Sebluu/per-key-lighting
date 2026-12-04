@@ -18,9 +18,12 @@ PRESETS = (
 PATTERNS = ("mirror", "rings", "kaleidoscope")
 
 
+def names_by_alias(modes):
+    return {re.sub(r"[^a-z0-9]", "", mode.lower()): mode for mode in modes if mode != "Custom"}
+
+
 def effect_modes(modes):
-    available = {re.sub(r"[^a-z0-9]", "", mode.lower()): mode
-                 for mode in modes if mode != "Custom"}
+    available = names_by_alias(modes)
     result = {}
     for title, aliases in PRESETS:
         for alias in aliases:
@@ -28,6 +31,16 @@ def effect_modes(modes):
                 result[available[alias]] = tr(title)
                 break
     return result
+
+
+def pattern_device_mode(pattern, modes):
+    aliases = {
+        "mirror": ("wave", "rainbowwave", "colorwave", "colourwave"),
+        "rings": ("radiation", "radar", "ripple", "ripples"),
+        "kaleidoscope": ("vortex", "spiral", "spectrum", "rainbow"),
+    }
+    available = names_by_alias(modes)
+    return next((available[alias] for alias in aliases.get(pattern["kind"], ()) if alias in available), None)
 
 
 def pattern_frame(pattern, points, seconds, brightness):

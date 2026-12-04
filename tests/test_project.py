@@ -11,7 +11,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import openrgb
-from motion import effect_modes, pattern_frame
+from motion import effect_modes, pattern_device_mode, pattern_frame
 from layout import KEYS, led_mapping
 from model import BASE, effect, profile, read, render, save
 
@@ -232,6 +232,13 @@ class ProjectTests(unittest.TestCase):
         packet = driver.packet(1, 100, "#ffffff", 100)
         fields = struct.unpack_from("<12I", packet, 8 + len(driver.wire_name))
         self.assertEqual(fields[8], 0)
+
+    def test_motion_fallback_uses_only_advertised_related_modes(self):
+        modes = ["Custom", "Wave", "Radiation", "Vortex", "Spectrum"]
+        self.assertEqual(pattern_device_mode({"kind": "rings"}, modes), "Radiation")
+        self.assertEqual(pattern_device_mode({"kind": "mirror"}, modes), "Wave")
+        self.assertEqual(pattern_device_mode({"kind": "kaleidoscope"}, modes), "Vortex")
+        self.assertIsNone(pattern_device_mode({"kind": "rings"}, ["Custom", "Static"]))
 
     def test_motion_is_symmetric_animated_and_validated(self):
         points = [(.15, .3), (.85, .3), (.15, .7), (.85, .7)]

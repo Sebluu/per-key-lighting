@@ -7,6 +7,9 @@ language = (os.environ.get("CHERRY_GLASS_LANG") or os.environ.get("LANGUAGE")
             or os.environ.get("LANG") or "en")
 GERMAN = language.lower().startswith("de")
 ENGLISH = {
+    "Ähnlichen Geräteeffekt verwenden: {effect}": "Use similar keyboard effect: {effect}",
+    "Eigene Muster laufen hier in der Vorschau. Die Tastatur kann einen ähnlichen eingebauten Effekt abspielen.": "Custom patterns play in the preview. The keyboard can play a similar built-in effect.",
+
     "Wirbel": "Vortex",
     "Radial": "Radial",
     "OpenRGB meldet ein abweichendes Effekttempo.": "OpenRGB reported a different effect speed.",

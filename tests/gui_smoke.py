@@ -74,6 +74,12 @@ def check():
         window.key_buttons["led-24"].emit("clicked")
         window.key_color.set_active_id("#ff0000")
         assert window.snapshot()["keys"]["led-24"]["color"] == "#ff0000"
+        window.effect_list.set_active_id("builtin:neon-mirror")
+        assert window.motion_fallback.get_visible()
+        confirmations = []
+        window.confirm = lambda: confirmations.append(window.data["mode"])
+        window.motion_fallback.emit("clicked")
+        assert confirmations == ["Wave"]
         window.profile_list.set_active_id("builtin:witcher3")
         assert not window.apply_button.get_sensitive()
         window.effect_list.set_active_id("builtin:prism-rings")

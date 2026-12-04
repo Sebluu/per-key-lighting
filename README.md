@@ -70,7 +70,7 @@ After detecting a keyboard, **Quick effects** maps common choices such as Rainbo
 
 **Color effect** includes three moving patterns: Prism Rings, Neon Mirror, and Kaleidoscope. Select **Play preview** to watch the movement in the app. Use **Play pattern on keyboard** to stream a pattern on models that offer an OpenRGB **Direct** per-LED mode without automatic saving. Playback sends at most eight frames per second, stops on device or mode changes, and leaves the last frame visible until you apply a profile. Pattern placement follows the reported LED matrix when it fully identifies the LEDs. Otherwise it follows the LED grid order.
 
-The CHERRY MX 10.0N's per-key mode automatically saves. On that model, use Quick effects for keyboard animation and the moving-pattern preview for custom designs.
+The CHERRY MX 10.0N's per-key mode automatically saves. On that model, use Quick effects for keyboard animation and the moving-pattern preview for custom designs. Select **Use similar keyboard effect** under a moving pattern to apply the closest built-in effect after confirming.
 
 To make a moving pattern, copy [Prism Rings](effects/motion/prism-rings.json), edit its `motion`, and import it with **+**. Use `kind` = `mirror`, `rings`, or `kaleidoscope`, 2–8 hex colors, `density` from 1 to 8, and `speed` from 0.05 to 0.5 cycles per second. The JSON describes the pattern without executing code.
 
